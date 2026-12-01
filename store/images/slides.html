@@ -242,8 +242,9 @@
   };
 
   const asked = location.hash.slice(1);
-  const id = Object.hasOwn(slides, asked) && typeof slides[asked] === 'function' ? asked : '1-expressive';
-  document.body.innerHTML = slides[id]();
+  const byId = new Map(Object.entries(slides));
+  const render = byId.get(asked) ?? byId.get('1-expressive');
+  document.body.innerHTML = render();
   Promise.all([document.fonts.load('440 20px GSF'), document.fonts.load('24px Symbols'), ...[...document.images].map((i) => i.decode())])
     .then(() => document.fonts.ready)
     .then(() => {
