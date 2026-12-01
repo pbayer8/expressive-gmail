@@ -27,6 +27,27 @@ async function writeMessage(mail: Mail, subject: string, body: string) {
 }
 
 test.describe('compose', () => {
+  test('clicking and dragging in the body places the caret and selects text', async ({ mail, page }) => {
+    await mail.open('inbox');
+    await expect(mail.rows.first()).toBeVisible();
+    const window = await writeMessage(mail, 'Selection check', 'alpha bravo charlie');
+    const editor = window.getByRole('textbox', { name: 'Message body' });
+    // The reported case: a body of bare text and no signature, so there is no element to measure from.
+    await editor.evaluate((n) => {
+      n.textContent = 'alpha bravo charlie';
+    });
+    const box = (await editor.boundingBox())!;
+    // Drag across the first line of text.
+    const y = box.y + 12;
+    await page.mouse.move(box.x + 2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, y, { steps: 5 });
+    await page.mouse.up();
+    const picked = await page.evaluate(() => document.getSelection()?.toString() ?? '');
+    expect(picked.length).toBeGreaterThan(0);
+    expect('alpha bravo charlie').toContain(picked.trim());
+  });
+
   test('c opens compose, a picked contact plus Ctrl/Cmd+Enter sends it to Sent', async ({ mail, page }) => {
     await mail.open('inbox');
     await expect(mail.rows.first()).toBeVisible();
