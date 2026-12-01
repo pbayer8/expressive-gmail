@@ -426,7 +426,10 @@ export function Editor({ initialHtml, onChange, onFiles, onSlash, onLink, placeh
         const node = el.current;
         if (!node || (e.target !== node && e.target !== e.currentTarget)) return;
         const sig = findSignature(node);
-        const below = sig ? sig.getBoundingClientRect().bottom : node.lastElementChild?.getBoundingClientRect().bottom ?? 0;
+        // Measure the text itself: a body of bare text nodes has no last element, and every click would count as below it.
+        const body = document.createRange();
+        body.selectNodeContents(node);
+        const below = sig ? sig.getBoundingClientRect().bottom : body.getBoundingClientRect().bottom;
         if (e.clientY > below || e.target === e.currentTarget) {
           e.preventDefault();
           focusAt('end');
