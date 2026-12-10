@@ -10,10 +10,14 @@
  *   .tEhMVd                             everything Calendar draws, on its frame
  *   .pbeTDb / .OCQPo / .RAaXne /        the week, day, month, year and schedule panes
  *     .Wl4EPb / .d3Ig7c
- *   .dwlvNd > button.nUt0vb.gPr58d      Create, in its raised holder
+ *   .uEzZIb / .hEtGGf / .pj10z /        what Calendar shades the top edge of once scrolled (grid, drawer, popup)
+ *     .QhxxQc / .ldpAcc
+ *   .dwlvNd > button.nUt0vb.gPr58d      Create, in its raised holder; .fPL74e its menu arrow
+ *   .t9Sj3d-BIzmGd.WFZWpc               Create as a GM3 FAB, while the drawer is closed
  *   .AeBiU-LgbsSe.UZLCCd / .I2n60c      "Today" and the view switcher (GM3 outlined buttons)
  *   .UyW9db / .NHNHRd                   the date range title and the badge beside it
- *   button.nUt0vb.dg8yV                 the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
+ *   .wc0xVe > * > button.nUt0vb.dg8yV   the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
+ *   .f1QMue.ncGL0c                      a week number in a mini month (.hop6jc the top one, .MSiqPe the bottom one)
  *   .qXIcZc .J09ahd                     Search for people, a GM3 filled field (.Fgl6fe-fmcmS-yrriRe) in a box
  *   .qZvm2d-ibnC6b / .apkh1c            the drawer's calendar and booking page rows
  *   .GTG3wb                             a timed event; its ::before is the shadow Calendar shows when it's open
@@ -41,6 +45,11 @@
 [data-expressive='calendar'] :is(.pbeTDb, .OCQPo, .RAaXne, .Wl4EPb, .d3Ig7c) {
   --gm3-sys-color-surface: var(--app-pane) !important;
   border-radius: var(--md-sys-shape-corner-extra-large) !important;
+}
+/* Once scrolled, Calendar shades the top edge of the grid, the schedule, the drawer and the event popup. Under the
+   app's rounded corners that reads as a line along one side, so it goes, as the app's own lists have none. */
+[data-expressive='calendar'] :is(.uEzZIb, .d3Ig7c, .hEtGGf, .pj10z, .QhxxQc, .ldpAcc)::before {
+  box-shadow: none !important;
 }
 
 /* ---------- Create ---------- The app's compose FAB: flat on the frame, lifting a step on hover, squaring off a
@@ -71,6 +80,23 @@
 }
 [data-expressive='calendar'] .gPr58d > .UTNHae {
   border-radius: inherit !important;
+}
+/* Calendar greys the menu arrow; it takes the label's colour. */
+[data-expressive='calendar'] .gPr58d .fPL74e {
+  color: inherit !important;
+}
+/* With the drawer closed, Create is a GM3 FAB holding only "+": the same colour, flat until hovered. */
+[data-expressive='calendar'] .t9Sj3d-BIzmGd.WFZWpc {
+  --gm3-fab-container-color: var(--app-compose) !important;
+  --gm3-fab-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-focus-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-hover-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-pressed-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-container-elevation: 0 !important;
+  --gm3-fab-focus-container-elevation: 0 !important;
+  --gm3-fab-hover-container-elevation: 1 !important;
+  --gm3-fab-pressed-container-elevation: 0 !important;
+  color: var(--on-app-compose) !important;
 }
 
 /* ---------- Top bar ---------- */
@@ -103,29 +129,25 @@
   letter-spacing: 0.5px !important;
 }
 
-/* Calendar / Tasks: a connected button group. Each half keeps its outer pill end and small inner corners, with a gap
-   cut from the border Calendar already leaves; the chosen half rounds fully. */
+/* Calendar / Tasks: one pill track in the search colour, the chosen half a tonal pill inside it, 1px in (the border
+   Calendar already leaves, made clear). */
+[data-expressive='calendar'] .wc0xVe {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: var(--search-bg) !important;
+}
 [data-expressive='calendar'] .dg8yV {
   border-color: transparent !important;
-  background: var(--search-bg) !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: transparent !important;
   background-clip: padding-box !important;
   color: var(--md-sys-color-on-surface-variant) !important;
-  transition:
-    border-radius var(--md-sys-motion-spatial-fast),
-    background-color var(--md-sys-motion-effects-fast) !important;
-}
-[data-expressive='calendar'] .dg8yV.aOXrUc {
-  border-radius: var(--md-sys-shape-corner-full) var(--md-sys-shape-corner-extra-small)
-    var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-full) !important;
+  transition: background-color var(--md-sys-motion-effects-fast) !important;
 }
 [data-expressive='calendar'] .dg8yV.rzhZMe {
   border-left: 1px solid transparent !important;
-  border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-full)
-    var(--md-sys-shape-corner-full) var(--md-sys-shape-corner-extra-small) !important;
 }
 [data-expressive='calendar'] body:not([data-viewfamily='TASKS']) .dg8yV.aOXrUc,
 [data-expressive='calendar'] body[data-viewfamily='TASKS'] .dg8yV.rzhZMe {
-  border-radius: var(--md-sys-shape-corner-full) !important;
   background: var(--md-sys-color-secondary-container) !important;
   background-clip: padding-box !important;
   color: var(--md-sys-color-on-secondary-container) !important;
@@ -147,6 +169,20 @@
 [data-expressive='calendar'] .qXIcZc .J09ahd .Fgl6fe-fmcmS-yrriRe {
   border-radius: var(--md-sys-shape-corner-full) !important;
   background: transparent !important;
+}
+
+/* Week numbers: a capsule in the highest container, so the column reads on the frame. Calendar fakes the gaps
+   between them with 2px borders in the colour behind. */
+[data-expressive='calendar'] .f1QMue.ncGL0c {
+  background-color: var(--md-sys-color-surface-container-highest) !important;
+}
+[data-expressive='calendar'] .f1QMue.ncGL0c.hop6jc {
+  border-top-left-radius: var(--md-sys-shape-corner-full) !important;
+  border-top-right-radius: var(--md-sys-shape-corner-full) !important;
+}
+[data-expressive='calendar'] .f1QMue.ncGL0c.MSiqPe {
+  border-bottom-left-radius: var(--md-sys-shape-corner-full) !important;
+  border-bottom-right-radius: var(--md-sys-shape-corner-full) !important;
 }
 
 /* Rows show the app's state layer while focused, where Calendar uses a fixed grey. */

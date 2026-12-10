@@ -59,13 +59,32 @@
   color: var(--md-sys-color-on-surface) !important;
 }
 [data-expressive] .tB5Jxf-xl07Ob-XxIAqe :is([role='menu'], [role='listbox']) {
+  padding-block: 4px !important;
   border-radius: inherit !important;
   background: transparent !important;
   box-shadow: none !important;
   font-family: var(--md-ref-typeface-plain) !important;
 }
+/* Items sit 4px in on every side, as in the app's menu sections, and the outer corners of the first and last are the
+   surface's less that inset, so a highlight stays concentric with the menu (GM3 puts focus sentinels around the items,
+   hence of-type). Their state layer follows. */
 [data-expressive] .tB5Jxf-xl07Ob-XxIAqe .aqdrmf-rymPhb-ibnC6b {
   margin-inline: 4px !important;
+}
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe :is([role='menu'], [role='listbox']) > li.aqdrmf-rymPhb-ibnC6b:first-of-type {
+  border-top-left-radius: calc(var(--md-sys-shape-corner-large) - 4px) !important;
+  border-top-right-radius: calc(var(--md-sys-shape-corner-large) - 4px) !important;
+}
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe :is([role='menu'], [role='listbox']) > li.aqdrmf-rymPhb-ibnC6b:last-of-type {
+  border-bottom-left-radius: calc(var(--md-sys-shape-corner-large) - 4px) !important;
+  border-bottom-right-radius: calc(var(--md-sys-shape-corner-large) - 4px) !important;
+}
+[data-expressive] .aqdrmf-rymPhb-ibnC6b > .UTNHae {
+  border-radius: inherit !important;
+}
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe .aqdrmf-rymPhb-fpDzbe-fmcmS {
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
 }
 [data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']) {
   border-radius: var(--md-sys-shape-corner-extra-small) !important;
@@ -74,8 +93,9 @@
     border-radius var(--md-sys-motion-spatial-fast),
     background-color var(--md-sys-motion-effects-fast) !important;
 }
-/* GM3 list items (.aqdrmf-rymPhb-ibnC6b) draw their own state layer (span.UTNHae), so only the others get this one. */
-[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):not(.aqdrmf-rymPhb-ibnC6b):is(:hover, :focus, :focus-visible) {
+/* GM3 items (.aqdrmf-rymPhb-ibnC6b, and any with a span.UTNHae) draw their own state layer, so only the others get
+   this one. */
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):not(.aqdrmf-rymPhb-ibnC6b, :has(> .UTNHae)):is(:hover, :focus, :focus-visible) {
   background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
 }
 /* The one chosen item of a single choice. Toggles (menuitemcheckbox) keep their check mark and no fill, so a menu of
