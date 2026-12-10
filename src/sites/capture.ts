@@ -27,7 +27,7 @@ const STYLE_PROPS = [
 ] as const;
 const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'path', 'g', 'defs', 'use', 'circle', 'rect', 'polygon']);
 const LABELLED = '[role=button],button,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=checkbox],[role=dialog],[role=menu],[role=toolbar],[role=search],[role=navigation],[role=main],a';
-const MAX_NODES = 4000;
+const MAX_NODES = 6000;
 
 function describe(el: Element, depth: number, out: string[], parentStyle?: CSSStyleDeclaration) {
   if (out.length >= MAX_NODES || SKIP.has(el.tagName)) return;
@@ -72,11 +72,23 @@ async function pack(text: string): Promise<string> {
   return btoa(bin);
 }
 
-const visible = (sel: string) =>
-  [...document.querySelectorAll(sel)].filter((el) => {
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
-  }).length;
+const shown = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  const cs = getComputedStyle(el);
+  return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0';
+};
+const visible = (sel: string) => [...document.querySelectorAll(sel)].filter(shown).length;
+
+/** Open dialogs, menus, popups and tooltips, outermost only, so a large page can't push them past MAX_NODES. */
+function openLayers(): Element[] {
+  const found = [
+    ...new Set([
+      ...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip]'),
+      ...[...(document.body?.children ?? [])].filter((el) => ['fixed', 'absolute'].includes(getComputedStyle(el).position)),
+    ]),
+  ].filter((el) => el.id !== 'expressive-ui' && shown(el));
+  return found.filter((el) => !found.some((other) => other !== el && other.contains(el)));
+}
 
 /** Every sheet but ours: inline ones, linked ones the page may read, and the rest fetched by URL where CORS allows. */
 async function siteCss(ours: string[]): Promise<string> {
@@ -121,13 +133,7 @@ export function startCapture(name: string, ours: string[]): () => void {
   // names the visible ones (first class) along with whatever is expanded.
   const overlays = () =>
     [...(document.body?.children ?? [])]
-      .filter((el) => {
-        if (el.id === 'expressive-ui') return false;
-        const cs = getComputedStyle(el);
-        if (cs.position !== 'fixed' && cs.position !== 'absolute') return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0';
-      })
+      .filter((el) => el.id !== 'expressive-ui' && ['fixed', 'absolute'].includes(getComputedStyle(el).position) && shown(el))
       .map((el) => (typeof el.className === 'string' ? el.className.split(/\s+/)[0] : el.tagName) || el.tagName)
       .sort()
       .join(',');
@@ -151,6 +157,12 @@ export function startCapture(name: string, ours: string[]): () => void {
     seen.add(sig);
     const index = count++;
     const out: string[] = [`# ${sig}`, `# viewport ${innerWidth}x${innerHeight} dpr ${devicePixelRatio} at ${new Date().toISOString()}`];
+    // Open layers first, then the whole page with what's left of the budget.
+    for (const layer of openLayers()) {
+      out.push('## layer');
+      describe(layer, 0, out);
+    }
+    out.push('## page');
     describe(document.documentElement, 0, out);
     await browser.storage.local.set({ [`${prefix}${(await firstIndex) + index}`]: await pack(out.join('\n')) });
     // The site's sheets with the first record and again with each manual one, since sites load some lazily.

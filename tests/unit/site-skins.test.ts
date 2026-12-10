@@ -8,7 +8,7 @@ import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/note
 import { cornerFrames } from '../../src/sites/keep/zoom';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
-import { PROBE_ATTR, SKIN_STYLE_IDS, colorIsDark, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
+import { PROBE_ATTR, SKIN_STYLE_IDS, colorIsDark, gm3Css, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
 
 // Not vi.stubGlobal: unstubbing all globals would also remove the fake `browser` WXT installs.
 const realMatchMedia = window.matchMedia;
@@ -66,6 +66,17 @@ describe('site skin helpers', () => {
     expect(varsCss({ '--a': '#fff', '--b': '#000' })).toBe(':root{--a:#fff;--b:#000}');
   });
 
+  it('gives Google’s GM3 colour tokens the theme’s roles, with the rgb triplets its state layers read', () => {
+    const css = gm3Css({ '--md-sys-color-primary': '#0b57d0', '--md-sys-color-on-surface': '#1F1F1F', '--other': '#fff', '--md-sys-color-odd': 'red' });
+    expect(css).toBe(
+      ':root,:root body{--gm3-sys-color-primary:#0b57d0 !important;--gm3-sys-color-primary-rgb:11,87,208 !important;' +
+        '--gm3-sys-color-on-surface:#1F1F1F !important;--gm3-sys-color-on-surface-rgb:31,31,31 !important}',
+    );
+    expect(gm3Css({})).toBe('');
+    // Every role the theme writes reaches GM3.
+    expect(gm3Css(googleVars(false)).match(/--gm3-sys-color-[a-z-]+(?<!-rgb):/g)?.length).toBe(Object.keys(googleVars(false)).length);
+  });
+
   it('has a skin for every host it matches, and only those', () => {
     expect(SKIN_MATCHES).toEqual(SKIN_HOSTS.map((h) => `https://${h}/*`));
     for (const host of SKIN_HOSTS) expect(siteFor(host)?.css).toMatch(/\[data-expressive='[a-z]+'\]/);
@@ -74,6 +85,9 @@ describe('site skin helpers', () => {
 });
 
 describe('startSkin', () => {
+  // The colours sheet: the theme's roles, then the same roles as Google's GM3 tokens.
+  const rolesCss = (vars: Record<string, string>) => varsCss(vars) + gm3Css(vars);
+
   const site = { host: 'keep.google.com', name: 'keep', title: 'Keep', css: '.note{color:red}' };
   let stop: (() => void) | undefined;
 
@@ -103,7 +117,7 @@ describe('startSkin', () => {
     expect(document.getElementById('expressive-tokens')!.textContent).toContain('--md-sys-shape-corner-full');
     expect(document.getElementById('expressive-tokens')!.textContent).toContain('--app-frame');
     expect(document.getElementById('expressive-skin')!.textContent).toContain('.note{color:red}');
-    expect(colors()).toBe(varsCss(googleVars(false)));
+    expect(colors()).toBe(rolesCss(googleVars(false)));
     stop();
     stop = undefined;
     expect(document.querySelector('[id^="expressive-"]')).toBeNull();
@@ -114,11 +128,11 @@ describe('startSkin', () => {
     await fakeBrowser.storage.local.set({ [SETTINGS_KEY]: { themeMode: 'dark' } });
     stop = startSkin(site, 'chrome-extension://abc/');
     await vi.waitFor(() => expect(document.documentElement.dataset.themeMode).toBe('dark'));
-    expect(colors()).toBe(varsCss(googleVars(true)));
+    expect(colors()).toBe(rolesCss(googleVars(true)));
 
     await fakeBrowser.storage.local.set({ [SETTINGS_KEY]: { themeMode: 'light', themeSource: 'dynamic', seed: '#386a20' } });
     await vi.waitFor(() => expect(document.documentElement.dataset.themeSource).toBe('dynamic'));
-    expect(colors()).toBe(varsCss(themeVars({ ...DEFAULT_THEME, themeSource: 'dynamic', seed: '#386a20' }, false)));
+    expect(colors()).toBe(rolesCss(themeVars({ ...DEFAULT_THEME, themeSource: 'dynamic', seed: '#386a20' }, false)));
     // Cached for the next load's first paint.
     expect(JSON.parse(localStorage.getItem('expressive-gmail:theme')!).seed).toBe('#386a20');
   });
@@ -139,12 +153,12 @@ describe('startSkin', () => {
       prefs.notes === 'tonal' ? `.n{--p:${vars['--md-sys-color-primary']};--d:${dark}}` : '',
     );
     stop = startSkin({ ...site, options, themeCss }, 'chrome-extension://abc/');
-    expect(colors()).toBe(varsCss(googleVars(false)) + `.n{--p:${googleVars(false)['--md-sys-color-primary']};--d:false}`);
+    expect(colors()).toBe(rolesCss(googleVars(false)) + `.n{--p:${googleVars(false)['--md-sys-color-primary']};--d:false}`);
     expect(document.documentElement.getAttribute('data-expressive-notes')).toBe('tonal');
 
     setSitePref('keep', 'notes', 'keep');
     await vi.waitFor(() => expect(document.documentElement.getAttribute('data-expressive-notes')).toBe('keep'));
-    expect(colors()).toBe(varsCss(googleVars(false)));
+    expect(colors()).toBe(rolesCss(googleVars(false)));
   });
 
   it('in system mode, follows the site’s own dark scheme over the OS', () => {

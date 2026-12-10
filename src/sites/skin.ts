@@ -62,6 +62,23 @@ export function varsCss(vars: Record<string, string>): string {
     .join(';')}}`;
 }
 
+/**
+ * Google's GM3 components read their colours from --gm3-sys-color-* and its -rgb triplets, mostly with a fallback
+ * and rarely defined at the root, so defining them there puts the theme in every GM3 component a site uses: the
+ * Google bar, buttons, menus, dialogs and whatever the site built on them.
+ */
+export function gm3Css(vars: Record<string, string>): string {
+  const decls: string[] = [];
+  for (const [name, value] of Object.entries(vars)) {
+    const role = /^--md-sys-color-(.+)$/.exec(name)?.[1];
+    const hex = /^#([0-9a-f]{6})$/i.exec(value)?.[1];
+    if (!role || !hex) continue;
+    const n = parseInt(hex, 16);
+    decls.push(`--gm3-sys-color-${role}:${value} !important`, `--gm3-sys-color-${role}-rgb:${n >> 16},${(n >> 8) & 255},${n & 255} !important`);
+  }
+  return decls.length ? `:root,:root body{${decls.join(';')}}` : '';
+}
+
 const RGB = /rgba?\(([^)]+)\)/;
 
 /** Dark, light, or null for a transparent or unreadable colour. */
@@ -153,7 +170,7 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
     if (own === null) delete root.dataset.siteScheme;
     else root.dataset.siteScheme = own ? 'dark' : 'light';
     const vars = themeVars(theme, dark);
-    colors.textContent = varsCss(vars) + (site.themeCss?.(state, vars) ?? '');
+    colors.textContent = varsCss(vars) + gm3Css(vars) + (site.themeCss?.(state, vars) ?? '');
     root.dataset.themeMode = dark ? 'dark' : 'light';
     root.dataset.themeSource = theme.themeSource;
     for (const o of options) root.setAttribute(`${ATTR}-${o.key}`, state.prefs[o.key]!);

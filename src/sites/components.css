@@ -71,6 +71,33 @@
   background-color: var(--md-sys-color-outline-variant) !important;
 }
 
+/* Search in the Google bar (header form[role=search]): the app's search pill, with a hover state layer. */
+[data-expressive] header form[role='search'] {
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: var(--search-bg) !important;
+  box-shadow: none !important;
+  transition: background-color var(--md-sys-motion-effects-default) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive] header form[role='search']:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--search-bg)) !important;
+  }
+}
+[data-expressive] header form[role='search']:focus-within {
+  background: var(--search-bg) !important;
+}
+[data-expressive] header form[role='search'] input {
+  background: transparent !important;
+  color: var(--md-sys-color-on-surface) !important;
+  caret-color: var(--md-sys-color-primary) !important;
+  font: 400 16px/24px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.5px !important;
+}
+[data-expressive] header form[role='search'] input::placeholder {
+  color: var(--md-sys-color-on-surface-variant) !important;
+}
+
 /* Tooltips: the app's .m3-tooltip. */
 [data-expressive] :is(.VfPpkd-suEOdc .VfPpkd-z59Tme, [role='tooltip']:not(:has(.VfPpkd-z59Tme))) {
   min-height: 24px;

@@ -1,0 +1,102 @@
+/*
+ * Google Calendar in the Gmail app's look. Most colour arrives through Google's own GM3 tokens, which skin.ts sets
+ * from the theme (gm3Css); this sheet takes what Calendar paints itself: the frame, today, events and Create, in the
+ * app's shapes and type. Event colours stay Calendar's.
+ *
+ * Calendar's renamed classes, each named once here:
+ *   body.DO879e / body.iCgy6c           the calendar / settings and other full pages (.CcsDpe dark, .PC2yOb device)
+ *   .pbeTDb[role=grid]                  the day, week and month grids
+ *   .nUt0vb / .F262Ye                   a date in a day header / today's
+ *   header .nUt0vb .x5FT4e              the date range in the top bar
+ *   .AeBiU-LgbsSe                       GM3 outlined buttons; .UZLCCd "Today" in the top bar
+ *   .t9Sj3d-BIzmGd                      GM3 FAB ("Create")
+ *   [data-eventid] / [data-eventchip]   timed events / all-day events and month chips
+ */
+
+/* ---------- Frame ---------- The frame colour comes from components.css. */
+
+[data-expressive='calendar'] body {
+  font-family: var(--md-ref-typeface-plain) !important;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+
+/* ---------- Top bar ---------- On the frame with no edge or shadow, as the app's top bar. */
+
+[data-expressive='calendar'] header {
+  background: var(--app-frame) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+[data-expressive='calendar'] header .nUt0vb .x5FT4e {
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 22px/28px var(--md-ref-typeface-brand) !important;
+}
+/* "Today": a tonal pill that squares off a step while pressed. */
+[data-expressive='calendar'] header .AeBiU-LgbsSe.UZLCCd {
+  border-color: transparent !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  transition: border-radius var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive='calendar'] header .AeBiU-LgbsSe.UZLCCd:active {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+}
+[data-expressive='calendar'] header .AeBiU-LgbsSe.UZLCCd * {
+  color: inherit !important;
+}
+
+/* ---------- Create ---------- The app's compose FAB: flat on the frame, lifting a step on hover. */
+
+[data-expressive='calendar'] .t9Sj3d-BIzmGd {
+  --gm3-fab-container-color: var(--app-compose) !important;
+  --gm3-fab-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-hover-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-focus-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-pressed-icon-color: var(--on-app-compose) !important;
+  --gm3-fab-container-shape-start-start: var(--md-sys-shape-corner-large) !important;
+  --gm3-fab-container-shape-start-end: var(--md-sys-shape-corner-large) !important;
+  --gm3-fab-container-shape-end-end: var(--md-sys-shape-corner-large) !important;
+  --gm3-fab-container-shape-end-start: var(--md-sys-shape-corner-large) !important;
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--app-compose) !important;
+  color: var(--on-app-compose) !important;
+  box-shadow: none !important;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast),
+    box-shadow var(--md-sys-motion-effects-fast) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='calendar'] .t9Sj3d-BIzmGd:hover {
+    box-shadow: var(--md-sys-elevation-1) !important;
+  }
+}
+[data-expressive='calendar'] .t9Sj3d-BIzmGd:active {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+}
+
+/* ---------- Grid ---------- Today's date in a primary circle. */
+
+[data-expressive='calendar'] [role='grid'] .nUt0vb.F262Ye {
+  background: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+}
+[data-expressive='calendar'] [role='grid'] .nUt0vb.F262Ye * {
+  color: inherit !important;
+}
+
+/* ---------- Events ---------- Calendar's colours in the app's shapes. Hover lifts a single step, as cards do. */
+
+[data-expressive='calendar'] :is([data-eventid][role='button'], [data-eventchip]) {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+  transition: box-shadow var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='calendar'] :is([data-eventid][role='button'], [data-eventchip]) > * {
+  border-radius: inherit !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='calendar'] :is([data-eventid][role='button'], [data-eventchip]):hover {
+    box-shadow: var(--md-sys-elevation-1) !important;
+  }
+}

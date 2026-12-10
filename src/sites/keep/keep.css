@@ -5,7 +5,6 @@
  * Surface roles come from roles.css (--app-frame, --app-pane, --app-compose, --search-bg, --app-menu-bg).
  *
  * Keep's renamed classes, each named once here:
- *   header form[role=search]               the Google bar's search pill
  *   .Q0hgme-Bz112c-LgbsSe                  icon buttons (.VIpgJd-LgbsSe-ZmdkE while hovered)
  *   .PvRhvb-bN97Pc                         the sidebar's fixed surface; .PvRhvb-qAWA2 on its parent while collapsed
  *   .PvRhvb-ibnC6b[role=tab]               a sidebar entry; .gk6SMd the current one; .PvRhvb-hSRGPd the licences link
@@ -57,33 +56,6 @@
 }
 [data-expressive='keep'] header :is([role='button'], button)[aria-label] {
   border-radius: var(--md-sys-shape-corner-full) !important;
-}
-
-/* Search: the app's search pill, with a hover state layer. */
-[data-expressive='keep'] header form[role='search'] {
-  border: none !important;
-  border-radius: var(--md-sys-shape-corner-full) !important;
-  background: var(--search-bg) !important;
-  box-shadow: none !important;
-  transition: background-color var(--md-sys-motion-effects-default) !important;
-}
-@media (hover: hover) and (pointer: fine) {
-  [data-expressive='keep'] header form[role='search']:hover {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--search-bg)) !important;
-  }
-}
-[data-expressive='keep'] header form[role='search']:focus-within {
-  background: var(--search-bg) !important;
-}
-[data-expressive='keep'] header form[role='search'] input {
-  background: transparent !important;
-  color: var(--md-sys-color-on-surface) !important;
-  caret-color: var(--md-sys-color-primary) !important;
-  font: 400 16px/24px var(--md-ref-typeface-plain) !important;
-  letter-spacing: 0.5px !important;
-}
-[data-expressive='keep'] header form[role='search'] input::placeholder {
-  color: var(--md-sys-color-on-surface-variant) !important;
 }
 
 /* Icon buttons everywhere: a state layer in their own colour, and the Expressive press, squaring off a step. */
