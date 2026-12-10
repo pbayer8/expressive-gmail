@@ -1,6 +1,7 @@
 import type { SiteSkin } from '../skin';
 import css from './keep.css?inline';
 import { noteColorsCss } from './notes';
+import { followNoteZoom } from './zoom';
 
 export const keep: Omit<SiteSkin, 'host'> = {
   name: 'keep',
@@ -19,5 +20,6 @@ export const keep: Omit<SiteSkin, 'host'> = {
       default: 'tonal',
     },
   ],
+  enhance: () => followNoteZoom(),
   themeCss: ({ dark, prefs }, vars) => (prefs.notes === 'tonal' ? noteColorsCss(vars['--md-sys-color-primary'] ?? '#0b57d0', dark) : ''),
 };

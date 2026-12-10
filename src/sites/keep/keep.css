@@ -18,8 +18,16 @@
  *   .h1U9Be-AHe6Kc-sKfxWe                  a note with a background picture
  *   .IZ65Hb-r4nke-haAclf                   a note's title
  *   .Q0hgme-XPtOyb / .XPtOyb-fmcmS         label and reminder chips, and their text
- *   .IZ65Hb-NGme3c                         a note's select check
- *   .VIpgJd-TUo6Hb.XKSfm-L9AdLc            the open note; .XKSfm-L9AdLc-AHe6Kc its scrim
+ *   .IZ65Hb-NGme3c                         a note's select check (.K4efff once ticked)
+ *   .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd           a selected note; .IZ65Hb-O1htCb-bF1uUb its ring, an overlay Keep adds
+ *   .YsLxq-O1htCb-ZMv3u                    the bar over the top bar while notes are selected; .gvZm2b-NnAfwf its count
+ *   .VIpgJd-TUo6Hb.XKSfm-L9AdLc            the open note; .XKSfm-L9AdLc-AHe6Kc its scrim; .oT9UPb on its frame once
+ *                                          Keep has set it zooming out of the card (index.ts follows the zoom)
+ *   .bF1uUb-sKfxWe / .bF1uUb-xJ5Hnf        Keep's dialogs and their scrim; .n9oEIb a full-window one
+ *   .mQXP-BivLOc                           Edit labels: body -bN97Pc, title -r4nke, rows .mQXP-oKdM2c, footer -yePe5c,
+ *                                          Done -iib5kc; .Q0hgme-y4JFTd Keep's text inputs (.u0pjoe in error)
+ *   .mQXP-L9AdLc                           the label picker on a note: rows -oKdM2c (.AHUcCb highlighted,
+ *                                          -MPu53c their checkbox), search .mQXP-fmcmS-YPqjbf, create row .t0O6ic-mQXP-oKdM2c
  *   .Q0hgme-fmcmS-LgbsSe                   text buttons; .IZ65Hb-iib5kc a note's Close
  *   .IZ65Hb-jfdpUb-fmcmS                   a note's "Edited" time
  *   .IZ65Hb-nK2kYb                         a note's bottom toolbar; .vUSp5d while the note scrolls under it
@@ -94,8 +102,8 @@
 }
 
 /* Keep draws its icons as images for its own scheme. When the theme's scheme is the other one, they flip to match. */
-[data-expressive='keep'][data-theme-mode='dark'][data-site-scheme='light'] :is(.Q0hgme-Bz112c-LgbsSe, .VIpgJd-MPu53c),
-[data-expressive='keep'][data-theme-mode='light'][data-site-scheme='dark'] :is(.Q0hgme-Bz112c-LgbsSe, .VIpgJd-MPu53c) {
+[data-expressive='keep'][data-theme-mode='dark'][data-site-scheme='light'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c),
+[data-expressive='keep'][data-theme-mode='light'][data-site-scheme='dark'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c) {
   filter: invert(1) hue-rotate(180deg);
 }
 /* The theme button's slot sits in Keep's row of 48px inline-block buttons, on their line. */
@@ -195,8 +203,8 @@
   --note-fg: var(--md-sys-color-on-surface);
   --note-chip: var(--md-sys-color-surface-container-high);
 }
-[data-expressive='keep'] .zTETae-h1U9Be-hxXJme:not(.h1U9Be-AHe6Kc-sKfxWe),
-[data-expressive='keep'][data-expressive-notes='tonal'] [class*='-h1U9Be-hxXJme']:not(.h1U9Be-AHe6Kc-sKfxWe) {
+[data-expressive='keep'] .zTETae-h1U9Be-hxXJme:not(.h1U9Be-AHe6Kc-sKfxWe, .IZ65Hb-NGme3c),
+[data-expressive='keep'][data-expressive-notes='tonal'] [class*='-h1U9Be-hxXJme']:not(.h1U9Be-AHe6Kc-sKfxWe, .IZ65Hb-NGme3c) {
   background-color: var(--note-bg, var(--app-pane)) !important;
 }
 /* Dark cards sit a step above the frame, as raised surfaces do in a dark scheme. */
@@ -234,11 +242,52 @@
 [data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-TBnied {
   border-radius: var(--md-sys-shape-corner-large-increased) !important;
 }
-/* Hover: the card lifts; the frame is Keep's to move. */
+/* Hover: the card lifts one level, as a filled card does; the frame is Keep's to move. */
 @media (hover: hover) and (pointer: fine) {
   [data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb:hover .IZ65Hb-TBnied {
-    box-shadow: var(--md-sys-elevation-2) !important;
+    box-shadow: var(--md-sys-elevation-1) !important;
   }
+}
+/* Selected: the card squares off a step, 20 to 12, and Keep's ring follows its corners in primary. The ring is new on
+   each selection, so it starts from the card's 20 as well. */
+[data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd,
+[data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd .IZ65Hb-TBnied,
+[data-expressive='keep'] .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd .IZ65Hb-O1htCb-bF1uUb {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive='keep'] .IZ65Hb-O1htCb-bF1uUb {
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary) !important;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast) !important;
+}
+@starting-style {
+  [data-expressive='keep'] .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd .IZ65Hb-O1htCb-bF1uUb {
+    border-radius: var(--md-sys-shape-corner-large-increased) !important;
+  }
+}
+/* The select check: a check in a disc, inverse on hover and primary once selected. Keep draws a black disc with a
+   see-through check as an image; this draws the check as a mask in the text colour. */
+[data-expressive='keep'] .IZ65Hb-n0tgWb .IZ65Hb-NGme3c.Q0hgme-Bz112c-LgbsSe {
+  background-color: var(--md-sys-color-inverse-surface) !important;
+  background-image: none !important;
+  color: var(--md-sys-color-inverse-on-surface) !important;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    opacity var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='keep'] .IZ65Hb-n0tgWb .IZ65Hb-NGme3c.Q0hgme-Bz112c-LgbsSe::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+[data-expressive='keep'] .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd .IZ65Hb-NGme3c.Q0hgme-Bz112c-LgbsSe {
+  background-color: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
 }
 [data-expressive='keep'] .IZ65Hb-TBnied img {
   border-radius: 0;
@@ -314,14 +363,27 @@
 [data-expressive='keep'] .XKSfm-L9AdLc-AHe6Kc {
   background-color: var(--md-sys-color-scrim) !important;
 }
+/* Its corners are two registered lengths, one per axis, so index.ts can run them against Keep's zoom. */
+@property --keep-open-rx {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --keep-open-ry {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 [data-expressive='keep'] .XKSfm-L9AdLc .IZ65Hb-n0tgWb {
-  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  --keep-open-rx: var(--md-sys-shape-corner-extra-large);
+  --keep-open-ry: var(--md-sys-shape-corner-extra-large);
+  border-radius: var(--keep-open-rx) / var(--keep-open-ry) !important;
   background: transparent !important;
   box-shadow: var(--md-sys-elevation-3) !important;
 }
 [data-expressive='keep'] .XKSfm-L9AdLc .IZ65Hb-TBnied {
   border-color: transparent !important;
-  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  border-radius: var(--keep-open-rx) / var(--keep-open-ry) !important;
 }
 /* Its bottom bar: 12 of room above the buttons, and 8 up from the edge, so Close clears the 28 corner. */
 [data-expressive='keep'] :is(.XKSfm-L9AdLc, .h1U9Be-xhiy4) .IZ65Hb-nK2kYb {
@@ -449,6 +511,131 @@
   background: var(--md-sys-color-primary) !important;
   color: var(--md-sys-color-on-primary) !important;
   fill: currentColor;
+}
+
+/* ---------- Selection bar ---------- While notes are selected: the app's contextual bar on the secondary container,
+   the count in the brand face. */
+
+[data-expressive='keep'] .YsLxq-O1htCb-ZMv3u {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  box-shadow: none !important;
+}
+[data-expressive='keep'] .YsLxq-O1htCb-ZMv3u .gvZm2b-NnAfwf {
+  color: inherit !important;
+  font: 400 22px/28px var(--md-ref-typeface-brand) !important;
+  letter-spacing: 0 !important;
+}
+
+/* ---------- Dialogs ---------- Keep's dialogs as the app's: the high container, 28 round, over the app's scrim. */
+
+[data-expressive='keep'] .VIpgJd-TUo6Hb-xJ5Hnf.bF1uUb-xJ5Hnf {
+  background: var(--app-scrim) !important;
+  opacity: 1 !important;
+}
+[data-expressive='keep'] .VIpgJd-TUo6Hb.bF1uUb-sKfxWe {
+  background-color: var(--md-sys-color-surface-container-high) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+[data-expressive='keep'] .VIpgJd-TUo6Hb.bF1uUb-sKfxWe.n9oEIb {
+  border-radius: 0 !important;
+}
+[data-expressive='keep'] .bF1uUb-sKfxWe .Q0hgme-fmcmS-LgbsSe {
+  color: var(--md-sys-color-primary) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .bF1uUb-sKfxWe .Q0hgme-fmcmS-LgbsSe:hover {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent) !important;
+  }
+}
+/* Edit labels: a headline, rows with a state layer, and the row being typed in filled like the app's fields. */
+[data-expressive='keep'] .mQXP-BivLOc-bN97Pc {
+  padding: 24px 12px 8px !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc-r4nke {
+  height: auto !important;
+  padding: 0 12px 12px !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 24px/32px var(--md-ref-typeface-brand) !important;
+  letter-spacing: 0 !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc .mQXP-oKdM2c {
+  height: 48px !important;
+  padding: 0 4px !important;
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+  transition: background-color var(--md-sys-motion-effects-fast) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .mQXP-BivLOc .mQXP-oKdM2c:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+  }
+}
+[data-expressive='keep'] .mQXP-BivLOc .mQXP-oKdM2c:focus-within {
+  background: var(--md-sys-color-surface-container-highest) !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc .mQXP-oKdM2c .Q0hgme-Bz112c-LgbsSe {
+  width: 36px !important;
+  height: 36px !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc .mQXP-YPqjbf {
+  margin: 0 8px !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.25px !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc .Q0hgme-y4JFTd:not(.u0pjoe) {
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc :is(.mQXP-puj0O-GMvhG, .quTnSc-t3jhCd-GMvhG) {
+  color: var(--md-sys-color-error) !important;
+  font: 400 12px/16px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.4px !important;
+}
+[data-expressive='keep'] .mQXP-BivLOc-yePe5c {
+  border: none !important;
+  padding: 8px 16px 16px !important;
+}
+
+/* ---------- Label picker ---------- Labelling a note: the menu surface, its rows as menu items. */
+
+[data-expressive='keep'] .mQXP-L9AdLc {
+  background: var(--app-menu-bg) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+  padding-bottom: 4px !important;
+}
+[data-expressive='keep'] .mQXP-L9AdLc-r4nke {
+  padding: 0 16px !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+}
+[data-expressive='keep'] .mQXP-fmcmS-YPqjbf-sM5MNb {
+  padding: 8px 16px !important;
+}
+[data-expressive='keep'] .mQXP-fmcmS-YPqjbf {
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+}
+[data-expressive='keep'] .mQXP-L9AdLc-oKdM2c {
+  margin: 0 4px !important;
+  padding: 8px 12px !important;
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-extra-small) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.25px !important;
+}
+[data-expressive='keep'] .mQXP-L9AdLc-oKdM2c.t0O6ic-mQXP-oKdM2c {
+  margin-top: 4px !important;
+}
+[data-expressive='keep'] :is(.mQXP-L9AdLc-oKdM2c.AHUcCb, .t0O6ic-mQXP-oKdM2c:hover) {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+[data-expressive='keep'] :is(.mQXP-L9AdLc-oKdM2c.VIpgJd-LgbsSe-XpnDCe, .t0O6ic-mQXP-oKdM2c:focus) {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent) !important;
 }
 
 /* ---------- Tooltips ---------- Keep reveals its tooltip with a growing circle; the circle takes the tooltip colour. */

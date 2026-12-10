@@ -5,6 +5,7 @@ import { DEFAULT_THEME, SETTINGS_KEY, themeChoice, themeVars } from '../../src/a
 import { Hct, argbFromHex } from '@material/material-color-utilities';
 import { siteFor } from '../../src/sites';
 import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/notes';
+import { cornerFrames } from '../../src/sites/keep/zoom';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
 import { PROBE_ATTR, SKIN_STYLE_IDS, colorIsDark, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
@@ -204,5 +205,26 @@ describe('Keep note colors', () => {
       expect(tone(light.bg) - tone(light.fg)).toBeGreaterThan(70);
       expect(tone(dark.fg) - tone(dark.bg)).toBeGreaterThan(55);
     }
+  });
+});
+
+describe('Keep note zoom', () => {
+  const rx = (frames: Keyframe[] | null) => frames?.map((f) => f['--keep-open-rx']);
+
+  it('holds the drawn corner at the card’s while the open note is scaled down, then lands on its own', () => {
+    // Opening: from 0.4 x 0.5 of the open note's size to full size.
+    const opening = cornerFrames([{ offset: 0, scale: [0.4, 0.5] }, { offset: 1, scale: [1, 1] }], 20, 28);
+    expect(opening?.[0]).toEqual({ '--keep-open-rx': '50px', '--keep-open-ry': '40px', offset: 0 });
+    expect(opening?.at(-1)).toEqual({ '--keep-open-rx': '28px', '--keep-open-ry': '28px', offset: 1 });
+    // Halfway, the drawn corner is halfway between the card's and the open note's (24), divided by the scale.
+    const half = opening?.find((f) => f.offset === 0.5);
+    expect(half).toMatchObject({ '--keep-open-rx': '34.29px', '--keep-open-ry': '32px' });
+    // Closing runs the other way.
+    expect(rx(cornerFrames([{ offset: 0, scale: [1, 1] }, { offset: 1, scale: [0.5, 0.5] }], 20, 28))?.at(-1)).toBe('40px');
+  });
+
+  it('leaves a move with no zoom alone', () => {
+    expect(cornerFrames([{ offset: 0, scale: [1, 1] }, { offset: 1, scale: [1, 1] }], 20, 28)).toBeNull();
+    expect(cornerFrames([{ offset: 0, scale: [0, 0] }, { offset: 1, scale: [1, 1] }], 20, 28)).toBeNull();
   });
 });
