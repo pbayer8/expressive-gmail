@@ -16,7 +16,7 @@
  *   .t9Sj3d-BIzmGd.WFZWpc               Create as a GM3 FAB, while the drawer is closed
  *   .AeBiU-LgbsSe.UZLCCd / .I2n60c      "Today" and the view switcher (GM3 outlined buttons)
  *   .UyW9db / .NHNHRd                   the date range title and the badge beside it
- *   .wc0xVe > * > button.nUt0vb.dg8yV   the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
+ *   button.nUt0vb.dg8yV                 the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
  *   .f1QMue.ncGL0c                      a week number in a mini month (.hop6jc the top one, .MSiqPe the bottom one)
  *   .qXIcZc .J09ahd                     Search for people, a GM3 filled field (.Fgl6fe-fmcmS-yrriRe) in a box
  *   .qZvm2d-ibnC6b / .apkh1c            the drawer's calendar and booking page rows
@@ -129,25 +129,32 @@
   letter-spacing: 0.5px !important;
 }
 
-/* Calendar / Tasks: one pill track in the search colour, the chosen half a tonal pill inside it, 1px in (the border
-   Calendar already leaves, made clear). */
-[data-expressive='calendar'] .wc0xVe {
-  border-radius: var(--md-sys-shape-corner-full) !important;
-  background: var(--search-bg) !important;
-}
+/* Calendar / Tasks: a connected button group. Each half keeps its outer pill end and rounds its inner corners a step,
+   with a gap cut from the border Calendar already leaves; the chosen half rounds fully. The fill sits inside that
+   1px border, so the inner corners carry it on top. */
 [data-expressive='calendar'] .dg8yV {
   border-color: transparent !important;
-  border-radius: var(--md-sys-shape-corner-full) !important;
-  background: transparent !important;
+  background: var(--search-bg) !important;
   background-clip: padding-box !important;
   color: var(--md-sys-color-on-surface-variant) !important;
-  transition: background-color var(--md-sys-motion-effects-fast) !important;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast) !important;
+}
+/* The pill ends are half the 40px height, not the full token: next to a 9999px corner the browser scales every
+   corner of the box down to fit, and the inner ones vanish. */
+[data-expressive='calendar'] .dg8yV.aOXrUc {
+  border-radius: var(--md-sys-shape-corner-large-increased) calc(var(--md-sys-shape-corner-small) + 1px)
+    calc(var(--md-sys-shape-corner-small) + 1px) var(--md-sys-shape-corner-large-increased) !important;
 }
 [data-expressive='calendar'] .dg8yV.rzhZMe {
   border-left: 1px solid transparent !important;
+  border-radius: calc(var(--md-sys-shape-corner-small) + 1px) var(--md-sys-shape-corner-large-increased)
+    var(--md-sys-shape-corner-large-increased) calc(var(--md-sys-shape-corner-small) + 1px) !important;
 }
 [data-expressive='calendar'] body:not([data-viewfamily='TASKS']) .dg8yV.aOXrUc,
 [data-expressive='calendar'] body[data-viewfamily='TASKS'] .dg8yV.rzhZMe {
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
   background: var(--md-sys-color-secondary-container) !important;
   background-clip: padding-box !important;
   color: var(--md-sys-color-on-secondary-container) !important;
