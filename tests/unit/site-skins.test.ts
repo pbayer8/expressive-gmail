@@ -8,6 +8,7 @@ import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/note
 import { cornerFrames } from '../../src/sites/keep/zoom';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
+import { isControlName } from '../../src/sites/capture';
 import { PROBE_ATTR, SKIN_STYLE_IDS, colorIsDark, gm3Css, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
 
 // Not vi.stubGlobal: unstubbing all globals would also remove the fake `browser` WXT installs.
@@ -75,6 +76,12 @@ describe('site skin helpers', () => {
     expect(gm3Css({})).toBe('');
     // Every role the theme writes reaches GM3.
     expect(gm3Css(googleVars(false)).match(/--gm3-sys-color-[a-z-]+(?<!-rgb):/g)?.length).toBe(Object.keys(googleVars(false)).length);
+  });
+
+  it('captures control names but never an item’s label', () => {
+    for (const name of ['Settings menu', 'Search', 'Main menu', 'Create']) expect(isControlName(name)).toBe(true);
+    for (const item of ['10am to 11am, Dentist, Accepted', 'Thursday, December 10', 'Today 4', 'a@example.com', 'A note title that runs on and on'])
+      expect(isControlName(item)).toBe(false);
   });
 
   it('has a skin for every host it matches, and only those', () => {

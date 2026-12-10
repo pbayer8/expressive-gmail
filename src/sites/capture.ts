@@ -3,8 +3,8 @@
  * against the live page when no browser automation can reach it. Each distinct state of the page (a dialog or menu
  * open, a theme class, the sidebar's width) is saved once to extension storage as gzip+base64 under
  * `bg.capture.<name>.<n>`, with the site's stylesheets under `bg.capture.<name>.css`; Alt+Shift+C records the page
- * as it is. Tags, classes, roles, control labels, sizes and a few computed styles only: no text, no input values,
- * no image sources.
+ * as it is. Tags, classes, roles, control names, sizes and a few computed styles only: no text, no item labels, no
+ * input values, no image sources.
  */
 
 const STYLE_PROPS = [
@@ -29,6 +29,9 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'path', 'g'
 const LABELLED = '[role=button],button,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=checkbox],[role=dialog],[role=menu],[role=toolbar],[role=search],[role=navigation],[role=main],a';
 const MAX_NODES = 6000;
 
+/** A short control name: no digits, commas or sentences, so no dates, times or item titles. */
+export const isControlName = (label: string) => label.length <= 32 && label.split(/\s+/).length <= 4 && !/[\d,.:;!?@]/.test(label);
+
 function describe(el: Element, depth: number, out: string[], parentStyle?: CSSStyleDeclaration) {
   if (out.length >= MAX_NODES || SKIP.has(el.tagName)) return;
   const r = el.getBoundingClientRect();
@@ -40,8 +43,9 @@ function describe(el: Element, depth: number, out: string[], parentStyle?: CSSSt
     const v = el.getAttribute(name);
     if (v !== null) attrs.push(`${name}=${v.slice(0, 24)}`);
   }
+  // Control names only ("Settings menu"): an item's label can carry its content (an event's title and time).
   const label = el.matches(LABELLED) ? el.getAttribute('aria-label') : null;
-  if (label) attrs.push(`label="${label.slice(0, 32)}"`);
+  if (label && isControlName(label)) attrs.push(`label="${label}"`);
   const inline = el.getAttribute('style');
   if (inline) attrs.push(`style="${inline.replace(/url\([^)]*\)/g, 'url()').slice(0, 120)}"`);
   const styles: string[] = [];
@@ -142,7 +146,12 @@ export function startCapture(name: string, ours: string[]): () => void {
       `dialogs=${visible('[role=dialog]')}`,
       `menus=${visible('[role=menu],[role=listbox]')}`,
       `overlays=${overlays()}`,
-      `expanded=${[...document.querySelectorAll('[aria-expanded=true]')].map((el) => el.getAttribute('aria-label')?.slice(0, 16) ?? el.tagName).join(',')}`,
+      `expanded=${[...document.querySelectorAll('[aria-expanded=true]')]
+        .map((el) => {
+          const label = el.getAttribute('aria-label');
+          return label && isControlName(label) ? label : el.tagName;
+        })
+        .join(',')}`,
       `html=${document.documentElement.className}`,
       `body=${document.body?.className ?? ''}`,
       `path=${location.pathname.replace(/\d+/g, 'N').replace(/#.*/, '')}#${location.hash.split('/')[0]}`,
