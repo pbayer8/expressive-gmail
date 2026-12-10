@@ -1,0 +1,91 @@
+/* System tokens: shape, motion, type faces, state, elevation. Shared by the app, the popup and the site skins (src/sites/).
+   Color roles are written at runtime (ThemeProvider, or the skin). */
+
+:root {
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Motion: expressive springs as CSS. One linear() per damping ratio; the
+     duration sets the stiffness. Points are placed where the curve bends,
+     within 0.0006 of the spring, so 120 and 144Hz frames don't land on
+     visible corners. */
+  --md-spring-0-6: linear(0, 0.0017 0.58%, 0.0076 1.25%, 0.0175 1.92%, 0.0309 2.58%, 0.0475 3.25%, 0.0696 4%, 0.0949 4.75%,
+      0.1263 5.58%, 0.1501 6.17%, 0.1788 6.83%, 0.2126 7.58%, 0.2479 8.33%, 0.3214 9.83%, 0.4685 12.75%,
+      0.5307 14%, 0.5949 15.33%, 0.6489 16.5%, 0.7074 17.83%, 0.7588 19.08%, 0.8065 20.33%, 0.8504 21.58%,
+      0.8903 22.83%, 0.924 24%, 0.9561 25.25%, 0.9845 26.5%, 1.009 27.75%, 1.0299 29%, 1.0485 30.33%,
+      1.0635 31.67%, 1.0719 32.58%, 1.0788 33.5%, 1.0843 34.42%, 1.0888 35.42%, 1.092 36.42%, 1.0941 37.5%,
+      1.0943 39.67%, 1.0901 42%, 1.081 44.75%, 1.0699 47.33%, 1.0359 54.58%, 1.0187 58.92%, 1.0064 63%,
+      0.998 67.17%, 0.9925 72.25%, 0.991 78.08%, 0.9922 83.17%, 0.9989 99.92%, 1);
+  --md-spring-0-8: linear(0, 0.0015 0.67%, 0.006 1.33%, 0.0142 2.08%, 0.0253 2.83%, 0.0391 3.58%, 0.0572 4.42%, 0.0778 5.25%,
+      0.1006 6.08%, 0.1432 7.5%, 0.1981 9.17%, 0.2562 10.83%, 0.4313 15.75%, 0.4856 17.33%, 0.535 18.83%,
+      0.5872 20.5%, 0.6338 22.08%, 0.6774 23.67%, 0.7177 25.25%, 0.753 26.75%, 0.787 28.33%, 0.8164 29.83%,
+      0.8445 31.42%, 0.8696 33%, 0.8931 34.67%, 0.9138 36.33%, 0.9327 38.08%, 0.9496 39.92%, 0.9638 41.75%,
+      0.9762 43.67%, 0.9871 45.75%, 0.9959 47.92%, 1.0029 50.17%, 1.0082 52.58%, 1.012 55.25%,
+      1.0149 59.58%, 1.0147 64.83%, 1.0053 84.58%, 1.001 99.92%, 1);
+  --md-spring-1-0: linear(0, 0.001 0.5%, 0.0047 1.08%, 0.0106 1.67%, 0.02 2.33%, 0.0318 3%, 0.0457 3.67%, 0.0613 4.33%,
+      0.0807 5.08%, 0.1164 6.33%, 0.1606 7.75%, 0.2072 9.17%, 0.364 13.83%, 0.415 15.42%, 0.4614 16.92%,
+      0.5103 18.58%, 0.5562 20.25%, 0.5969 21.83%, 0.6367 23.5%, 0.6732 25.17%, 0.7068 26.83%,
+      0.7374 28.5%, 0.7665 30.25%, 0.7928 32%, 0.8175 33.83%, 0.8396 35.67%, 0.86 37.58%, 0.8802 39.75%,
+      0.8983 42%, 0.9149 44.42%, 0.9293 46.92%, 0.9421 49.58%, 0.9533 52.42%, 0.9629 55.42%, 0.9712 58.67%,
+      0.9778 62%, 0.9832 65.58%, 0.9877 69.5%, 0.9913 73.83%, 0.9959 83.17%, 0.999 99.92%, 1);
+  /* Google's fast spatial spring overshoots about 9%. We use the 0.8-damped
+     curve for UI so presses and menus settle without a visible bounce. */
+  --md-sys-motion-spatial-fast: 300ms var(--md-spring-0-8);
+  --md-sys-motion-spatial-default: 435ms var(--md-spring-0-8);
+  --md-sys-motion-spatial-slow: 600ms var(--md-spring-0-8);
+  --md-sys-motion-effects-fast: 150ms var(--md-spring-1-0);
+  --md-sys-motion-effects-default: 230ms var(--md-spring-1-0);
+  --md-sys-motion-effects-slow: 325ms var(--md-spring-1-0);
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --md-ref-typeface-brand: 'Google Sans Flex', 'Google Sans', 'Roboto', system-ui, sans-serif;
+  --md-ref-typeface-plain: 'Google Sans Flex', 'Google Sans Text', 'Roboto', system-ui, sans-serif;
+  --md-ref-typeface-mono: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, monospace;
+
+  --md-sys-state-hover: 0.08;
+  --md-sys-state-focus: 0.1;
+  --md-sys-state-pressed: 0.1;
+  --md-sys-state-dragged: 0.16;
+
+  --md-sys-elevation-0: none;
+  --md-sys-elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-4: 0 2px 3px rgb(0 0 0 / 0.3), 0 6px 10px 4px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-5: 0 4px 4px rgb(0 0 0 / 0.3), 0 8px 12px 6px rgb(0 0 0 / 0.15);
+
+  /* The gutter is the space around and between panes; floating surfaces anchored to the
+     window keep the same distance. 8px on phones. */
+  --app-gutter: 16px;
+  --app-topbar-h: 64px;
+  --app-rail-collapsed: 96px;
+  --app-rail-expanded: 272px;
+
+  color-scheme: light;
+  /* Behind modals. M3's 32% all but vanishes over a dark theme, so dark goes deeper. */
+  --app-scrim: color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
+  /* Behind side sheets and the palette, which leave more of the app in view. */
+  --app-scrim-light: color-mix(in srgb, var(--md-sys-color-scrim) 24%, transparent);
+}
+
+:root[data-theme-mode='dark'] {
+  color-scheme: dark;
+  --app-scrim: color-mix(in srgb, var(--md-sys-color-scrim) 64%, transparent);
+  --app-scrim-light: color-mix(in srgb, var(--md-sys-color-scrim) 48%, transparent);
+  --md-sys-elevation-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 3px 1px rgb(0 0 0 / 0.3);
+  --md-sys-elevation-2: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 6px 2px rgb(0 0 0 / 0.3);
+  --md-sys-elevation-3: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 8px 3px rgb(0 0 0 / 0.3);
+  --md-sys-elevation-4: 0 2px 3px rgb(0 0 0 / 0.5), 0 6px 10px 4px rgb(0 0 0 / 0.3);
+  --md-sys-elevation-5: 0 4px 4px rgb(0 0 0 / 0.5), 0 8px 12px 6px rgb(0 0 0 / 0.3);
+}

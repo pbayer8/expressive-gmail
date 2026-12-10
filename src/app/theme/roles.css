@@ -1,0 +1,46 @@
+/* Semantic surface roles over the color roles: the frame, panes, menus, search, rows. Shared by the app and the site skins (src/sites/). */
+
+:root {
+  --app-frame: var(--md-sys-color-surface-container);
+  --app-pane: var(--md-sys-color-surface-container-lowest);
+  --row-unread: var(--md-sys-color-surface-container-lowest);
+  --row-read: var(--md-sys-color-surface-container-low);
+  --row-selected: var(--md-sys-color-secondary-container);
+  /* A neutral step up for the open conversation, so it never reads as checked. */
+  --row-open: var(--md-sys-color-surface-container-highest);
+  --app-menu-bg: var(--md-sys-color-surface-container-low);
+  --app-compose: var(--md-sys-color-primary-container);
+  --on-app-compose: var(--md-sys-color-on-primary-container);
+  --search-bg: var(--md-sys-color-surface-container-high);
+  --row-h-pad: 16px;
+  --row-v-pad: 12px;
+  --field-bg: var(--md-sys-color-surface-container-high);
+  /* Gmail's star and important yellow: a brand colour, kept as one token. */
+  --app-star: #f4b400;
+  /* Gmail's darker star rim; keeps the yellow at 3:1 on tinted rows. */
+  --app-star-edge: #b06000;
+  /* Google's file-type colours (PDF, Sheets, Docs, Calendar), brand colours like the star. */
+  --app-file-pdf: #d93025;
+  --app-file-sheet: #188038;
+  --app-file-doc: #1a73e8;
+  --app-file-event: #9334e6;
+  /* Designed emails assume a white page, whatever the theme. */
+  --app-mail-canvas: #ffffff;
+}
+:root[data-theme-mode='dark'] {
+  --app-star: #fdd663;
+  --app-file-pdf: #f28b82;
+  --app-file-sheet: #81c995;
+  --app-file-doc: #8ab4f8;
+  --app-file-event: #c58af9;
+}
+:root[data-theme-source='google'] {
+  --app-compose: var(--md-sys-color-secondary-container);
+  --on-app-compose: var(--md-sys-color-on-secondary-container);
+}
+:root[data-theme-mode='dark'] {
+  --app-pane: var(--md-sys-color-surface);
+  --row-unread: var(--md-sys-color-surface);
+  --row-read: var(--md-sys-color-surface);
+  --search-bg: var(--md-sys-color-surface-container-high);
+}

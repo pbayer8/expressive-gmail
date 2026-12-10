@@ -1,4 +1,4 @@
-import { GOOGLE_DARK, GOOGLE_LIGHT } from '../app/theme/google-palette';
+import { googleVars } from '../app/theme/google-palette';
 
 /** The last resolved theme, readable synchronously before first paint: the app frame's localStorage (BOOT_THEME_KEY) and mail.google.com's (FRAME_BG_KEY). */
 export const BOOT_THEME_KEY = 'bg.boot-theme';
@@ -32,12 +32,6 @@ interface SavedFrameBg {
 
 const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,/%]+\))$/i;
 
-function prefixed(palette: Record<string, string>) {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(palette)) out[`--md-sys-color-${k}`] = v;
-  return out;
-}
-
 function cleanVars(vars: unknown): Record<string, string> | undefined {
   if (!vars || typeof vars !== 'object') return undefined;
   const out: Record<string, string> = {};
@@ -68,7 +62,7 @@ export function pickBootTheme(raw: string | null, systemDark: boolean): BootThem
     const vars = cleanVars(dark ? saved.dark : saved.light);
     if (vars) return { dark, source: saved.source === 'dynamic' ? 'dynamic' : 'google', vars };
   }
-  return { dark: systemDark, source: 'google', vars: prefixed(systemDark ? GOOGLE_DARK : GOOGLE_LIGHT) };
+  return { dark: systemDark, source: 'google', vars: googleVars(systemDark) };
 }
 
 /** The system scheme the content script read from the top document, passed in the frame's URL. */

@@ -1,4 +1,5 @@
 import { defineConfig } from "wxt";
+import { SKIN_MATCHES } from "./src/sites/hosts";
 
 // Firefox add-on id. It also fixes the OAuth redirect hash in docs/gmail-api-setup.md,
 // and it can never change once the add-on is published on Firefox Add-ons.
@@ -84,6 +85,8 @@ export default defineConfig({
 				],
 				matches: ["https://mail.google.com/*"],
 			},
+			// The site skins' fonts (src/sites/).
+			{ resources: ["fonts/*"], matches: SKIN_MATCHES },
 		],
 		action: { default_title: "Expressive Gmail" },
 		// The browsers' defaults, pinned, plus no <base> or form targets: the backstop behind every

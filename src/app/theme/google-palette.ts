@@ -102,3 +102,12 @@ export const GOOGLE_DARK: Record<string, string> = {
   shadow: '#000000',
   scrim: '#000000',
 };
+
+/** A palette as the `--md-sys-color-*` custom properties every surface paints with. */
+export function paletteVars(palette: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(palette)) out[`--md-sys-color-${k}`] = v;
+  return out;
+}
+
+export const googleVars = (dark: boolean) => paletteVars(dark ? GOOGLE_DARK : GOOGLE_LIGHT);

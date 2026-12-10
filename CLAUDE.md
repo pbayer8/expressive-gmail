@@ -16,6 +16,15 @@ Read README.md first. PRODUCT.md holds product truth, DESIGN.md the visual syste
 - Demo content is fictional (example.com domains, invented brands). Never add real people or companies.
 - Test against the demo mailbox (`npm run preview`, port 5199). Never point automated tests at a real Gmail account.
 
+## Site skins (fork)
+
+Other Google sites keep their own app and are restyled in place by `src/sites/`, in the Gmail app's theme:
+
+- `src/entrypoints/sites.content.ts` is the one content script; `src/sites/hosts.ts` lists the hosts (wxt.config.ts reads it for the font resources) and `src/sites/index.ts` maps each host to its sheet. Typecheck fails if a host has no skin.
+- `src/sites/skin.ts` injects the shared tokens (`theme/fonts.css`, `theme/sys.css`, `theme/roles.css`), `src/sites/components.css` (Google's shared menus, tooltips, dialogs, buttons) and the site sheet, and writes the colour roles from Settings > Appearance through `theme/scheme.ts`, the resolver ThemeProvider uses. It follows setting changes live; "System" follows the site's own scheme.
+- A site sheet scopes to `[data-expressive='<name>']`, uses roles and tokens only, uses `!important`, and changes colour, shape, type and motion, not layout or behaviour. Name each obfuscated class once in the sheet's header comment.
+- Add a site: its host in `hosts.ts`, `src/sites/<name>/<name>.css`, an entry in `index.ts`. `tests/unit/site-skins.test.ts` covers the runtime.
+
 ## Checks before reporting
 
 ```bash

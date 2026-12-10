@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { isRandomTheme, useSettings, useSettingsStore } from '../state/settings';
 import { BOOT_THEME_KEY, systemDarkFromSearch, type SavedBootTheme } from '../../shared/boot-theme';
-import { themeToCssVars } from './color';
 import { startQuietTransition, themeFading } from './crossfade';
-import { GOOGLE_DARK, GOOGLE_LIGHT } from './google-palette';
+import { resolveDark, themeVars } from './scheme';
 import { HOST } from '../lib/appHost';
 
 const darkQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -44,13 +43,7 @@ export function useSystemDark() {
 export function useResolvedDark() {
   const mode = useSettings((s) => s.themeMode);
   const systemDark = useSystemDark();
-  return mode === 'system' ? systemDark : mode === 'dark';
-}
-
-function prefixed(palette: Record<string, string>) {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(palette)) out[`--md-sys-color-${k}`] = v;
-  return out;
+  return resolveDark(mode, systemDark);
 }
 
 /** The `--md-sys-color-*` roles the app paints with now, for things drawn outside CSS. */
@@ -60,13 +53,7 @@ export function useThemeVars(): Record<string, string> {
   const seed = useSettings((s) => s.seed);
   const variant = useSettings((s) => s.variant);
   const contrast = useSettings((s) => s.contrast);
-  return useMemo(
-    () =>
-      source === 'google'
-        ? prefixed(dark ? GOOGLE_DARK : GOOGLE_LIGHT)
-        : themeToCssVars({ seed, variant, dark, contrast }),
-    [source, seed, variant, dark, contrast],
-  );
+  return useMemo(() => themeVars({ themeSource: source, seed, variant, contrast }, dark), [source, seed, variant, dark, contrast]);
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -118,9 +105,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Defaults before settings load aren't the user's theme; don't remember them.
     if (!loaded) return;
-    const schemeVars = (d: boolean) => (d === dark ? vars : source === 'google' ? prefixed(d ? GOOGLE_DARK : GOOGLE_LIGHT) : themeToCssVars({ seed, variant, dark: d, contrast }));
+    const schemeVars = (d: boolean) => (d === dark ? vars : themeVars({ themeSource: source, seed, variant, contrast }, d));
     // A random theme's next load paints the colour it will roll to (settings.ts), not this one.
-    const bootVars = (d: boolean) => (nextSeed ? themeToCssVars({ seed: nextSeed, variant, dark: d, contrast }) : schemeVars(d));
+    const bootVars = (d: boolean) => (nextSeed ? themeVars({ themeSource: 'dynamic', seed: nextSeed, variant, contrast }, d) : schemeVars(d));
     const light = mode === 'dark' ? undefined : bootVars(false);
     const darkVars = mode === 'light' ? undefined : bootVars(true);
     // Read by theme-boot.js on the next load, before anything paints.

@@ -15,6 +15,8 @@ export default defineConfig({
     pool: 'forks',
     include: ['tests/**/*.test.{ts,tsx}'],
     exclude: ['tests/e2e/**'],
+    // The site skins read these sheets as text (`?inline`); everything else stays stubbed.
+    css: { include: [/src\/app\/theme\/.*\.css/, /src\/sites\/.*\.css/] },
     server: { deps: { inline: ['@material/material-color-utilities'] } },
   },
 });

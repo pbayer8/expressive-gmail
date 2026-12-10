@@ -4,6 +4,7 @@ import { DEFAULT_SIDEBAR, type SidebarPrefs } from '../features/shell/sidebarLay
 import { PICTURE_SHAPES, type PictureShape } from '../features/wallpaper/shapes';
 import { DEFAULT_SEED, isPresetSeed, normalizeHex, randomSeed, type SchemeVariant } from '../theme/color';
 import { crossfadeTheme } from '../theme/crossfade';
+import { SETTINGS_KEY } from '../theme/scheme';
 import { isUiScale } from '../../shared/uiScale';
 import { cleanTabIcon, DEFAULT_TAB_ICON, type TabIcon } from '../features/tabicon/choice';
 import { readKeyStrict, watchKey, writeKey } from './storage';
@@ -210,7 +211,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pictureCrop: null,
 };
 
-const KEY = 'bg.settings.v1';
+const KEY = SETTINGS_KEY;
 
 interface SettingsStore {
   settings: Settings;

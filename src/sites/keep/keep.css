@@ -1,0 +1,150 @@
+/*
+ * Google Keep in the Gmail app's look: the frame colour behind everything, a search pill in the top bar,
+ * pill indicators in the sidebar, note cards as app panes, and "Take a note" in the compose colour.
+ * Surface roles come from roles.css (--app-frame, --app-pane, --app-compose, --search-bg, --row-selected).
+ *
+ * Keep ships obfuscated class names that have held for years; each one is named once here:
+ *   .PvRhvb / .PvRhvb-ibnC6b[role=tab]  sidebar and its entries (.gk6SMd is the current one)
+ *   .RfDI4d-bN97Pc                      the notes grid
+ *   .IZ65Hb-TBnied                      a note card (and the composer's card)
+ *   .h1U9Be-xhiy4 > .di8rgd-r4nke       the composer ("Take a note")
+ *   .fmcmS-LwH6nd                       the composer's title
+ *   .neVct-LS81yb-tJHJj                 "Pinned" / "Others" headers
+ * Note colours and backgrounds are the person's own and stay Keep's.
+ */
+
+/* Frame and type. Text colour stays Keep's except on surfaces painted here, so a coloured note keeps Keep's text on it. */
+[data-expressive='keep'] body {
+  background: var(--app-frame) !important;
+  font-family: var(--md-ref-typeface-plain) !important;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+
+/* Top bar: sits on the frame with no edge or shadow, as the app's top bar does. */
+[data-expressive='keep'] header:has(form[role='search']) {
+  background: var(--app-frame) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+[data-expressive='keep'] header :is([role='button'], button)[aria-label] {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+}
+
+/* Search: the app's search pill (.search__bar), with a hover state layer. */
+[data-expressive='keep'] header form[role='search'] {
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: var(--search-bg) !important;
+  box-shadow: none !important;
+  transition: background-color var(--md-sys-motion-effects-default) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] header form[role='search']:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--search-bg)) !important;
+  }
+}
+[data-expressive='keep'] header form[role='search']:focus-within {
+  background: var(--search-bg) !important;
+}
+[data-expressive='keep'] header form[role='search'] input {
+  background: transparent !important;
+  color: var(--md-sys-color-on-surface) !important;
+  caret-color: var(--md-sys-color-primary) !important;
+  font: 400 16px/24px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.5px !important;
+}
+[data-expressive='keep'] header form[role='search'] input::placeholder {
+  color: var(--md-sys-color-on-surface-variant) !important;
+}
+
+/* Sidebar: the app's rail items (.rail-item): full pills, secondary container when current. */
+[data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab'] {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+  transition: background-color var(--md-sys-motion-effects-fast) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab']:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+  }
+}
+[data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true']) {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  font-weight: 700 !important;
+}
+[data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true']) svg {
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+/* Section headers ("Pinned", "Others"): the app's section headers, sentence case. */
+[data-expressive='keep'] .neVct-LS81yb-tJHJj {
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+  text-transform: none !important;
+}
+
+/* Note cards: panes on the frame, no outline, a hover lift. Coloured notes and notes with a picture keep theirs. */
+[data-expressive='keep'] .RfDI4d-bN97Pc .IZ65Hb-TBnied {
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
+  overflow: hidden;
+  transition:
+    box-shadow var(--md-sys-motion-effects-fast),
+    border-color var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='keep'] .RfDI4d-bN97Pc .IZ65Hb-TBnied:not(.h1U9Be-xhiy4 > .di8rgd-r4nke > *, .h1U9Be-AHe6Kc-sKfxWe, [style*='background']) {
+  border-color: transparent !important;
+  background: var(--app-pane) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .RfDI4d-bN97Pc .IZ65Hb-TBnied:hover {
+    box-shadow: var(--md-sys-elevation-1) !important;
+  }
+}
+[data-expressive='keep'] .IZ65Hb-TBnied img {
+  border-radius: 0;
+}
+
+/* The composer: the app's compose colour, a step rounder than the cards. */
+[data-expressive='keep'] .h1U9Be-xhiy4 > .di8rgd-r4nke > .IZ65Hb-TBnied {
+  border-color: transparent !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  background: var(--app-compose) !important;
+  color: var(--on-app-compose) !important;
+  box-shadow: var(--md-sys-elevation-1) !important;
+  transition: box-shadow var(--md-sys-motion-effects-default) !important;
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 > .di8rgd-r4nke > .IZ65Hb-TBnied > .IZ65Hb-s2gQvd {
+  background: transparent !important;
+  border-radius: inherit !important;
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 > .di8rgd-r4nke > .IZ65Hb-TBnied :is(.fmcmS-LwH6nd, [contenteditable]) {
+  color: var(--on-app-compose) !important;
+}
+
+/* Note titles in the brand face, like the app's titles. */
+[data-expressive='keep'] .IZ65Hb-TBnied .fmcmS-LwH6nd {
+  font-family: var(--md-ref-typeface-brand) !important;
+  font-weight: 500 !important;
+}
+
+/* An open note: an extra-large dialog. */
+[data-expressive='keep'] [role='dialog'] .IZ65Hb-TBnied {
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+[data-expressive='keep'] [role='dialog'] .IZ65Hb-TBnied:not(.h1U9Be-AHe6Kc-sKfxWe, [style*='background']) {
+  border-color: transparent !important;
+  background: var(--md-sys-color-surface-container-high) !important;
+}
+
+/* Note and editor toolbars: round state layers. */
+[data-expressive='keep'] .IZ65Hb-TBnied [role='toolbar'] :is([role='button'], [role='checkbox'], button) {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+}

@@ -1,0 +1,101 @@
+/*
+ * Google's shared web components, in the app's component styles (src/app/ui/ui.css). Every site skin loads this
+ * before its own sheet. Hooks are ARIA roles and the class names of Google's renamed Material library, which its
+ * apps share: VfPpkd-LgbsSe button, -Bz112c- icon button, -xl07Ob-XxIAqe menu surface, -wzTsW dialog,
+ * -P5QLlc dialog surface, -suEOdc / -z59Tme tooltip. Sites restyle in place: colour, shape, type and motion,
+ * never layout or behaviour. `!important` because the sites' own sheets load after this one.
+ */
+
+:root[data-expressive] {
+  accent-color: var(--md-sys-color-primary);
+  scrollbar-color: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent) transparent;
+}
+
+[data-expressive] ::selection {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent);
+}
+
+[data-expressive] :where(input, textarea, [contenteditable]) {
+  caret-color: var(--md-sys-color-primary) !important;
+}
+
+[data-expressive] :is(button, a, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='checkbox'], [role='switch'], [role='radio']):focus-visible {
+  outline: 3px solid var(--md-sys-color-secondary) !important;
+  outline-offset: 2px !important;
+}
+
+/* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
+[data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe) *) {
+  padding: 4px !important;
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--app-menu-bg) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font-family: var(--md-ref-typeface-plain) !important;
+}
+[data-expressive] .VfPpkd-xl07Ob-XxIAqe :is([role='menu'], [role='listbox']) {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']) {
+  min-height: 44px;
+  border-radius: var(--md-sys-shape-corner-extra-small) !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):is(:hover, :focus, :focus-visible) {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitemcheckbox'], [role='menuitemradio'])[aria-checked='true'],
+[data-expressive] :is([role='menu'], [role='listbox']) [role='option'][aria-selected='true'] {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+  background: var(--md-sys-color-tertiary-container) !important;
+  color: var(--md-sys-color-on-tertiary-container) !important;
+}
+[data-expressive] [role='menu'] [role='separator'] {
+  border-color: var(--md-sys-color-outline-variant) !important;
+  background-color: var(--md-sys-color-outline-variant) !important;
+}
+
+/* Tooltips: the app's .m3-tooltip. */
+[data-expressive] :is(.VfPpkd-suEOdc .VfPpkd-z59Tme, [role='tooltip']:not(:has(.VfPpkd-z59Tme))) {
+  min-height: 24px;
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-extra-small) !important;
+  background: var(--md-sys-color-inverse-surface) !important;
+  color: var(--md-sys-color-inverse-on-surface) !important;
+  box-shadow: none !important;
+  font: 400 12px/16px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.4px !important;
+}
+
+/* Dialogs: extra-large corners on the high container. */
+[data-expressive] :is(.VfPpkd-wzTsW .VfPpkd-P5QLlc, [role='alertdialog']) {
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  background: var(--md-sys-color-surface-container-high) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+
+/* Buttons: full pills that square off a step while pressed, on DefaultEffects so a press never overshoots. */
+[data-expressive] .VfPpkd-LgbsSe {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  font-family: var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+  text-transform: none !important;
+  transition: border-radius var(--md-sys-motion-effects-default) !important;
+}
+[data-expressive] .VfPpkd-LgbsSe:not(.VfPpkd-Bz112c-LgbsSe):active {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+}
+[data-expressive] .VfPpkd-Bz112c-LgbsSe:active {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive] .VfPpkd-LgbsSe :is(.VfPpkd-Jh9lGc, .VfPpkd-RLmnJb) {
+  border-radius: inherit !important;
+}
