@@ -33,8 +33,8 @@
 
 /* ---------- Frame ---------- */
 
+/* The frame colour comes from components.css. */
 [data-expressive='keep'] body {
-  background: var(--app-frame) !important;
   font-family: var(--md-ref-typeface-plain) !important;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
@@ -109,7 +109,8 @@
   color: var(--md-sys-color-on-surface-variant) !important;
 }
 
-/* ---------- Sidebar ---------- The app's navigation rail: inset pills on the frame, the indicator growing from the start edge. */
+/* ---------- Sidebar ---------- The app's navigation rail: inset entries on the frame. Hover shows a rounded square;
+   the current entry morphs to a full pill as its indicator grows from the start edge. */
 
 [data-expressive='keep'] .PvRhvb-bN97Pc {
   background: var(--app-frame) !important;
@@ -121,8 +122,9 @@
   width: auto !important;
   margin-inline: 12px !important;
   padding-left: 4px !important;
-  border-radius: var(--md-sys-shape-corner-full) !important;
+  border-radius: var(--md-sys-shape-corner-medium) !important;
   background: transparent !important;
+  transition: border-radius var(--md-sys-motion-spatial-default) !important;
   color: var(--md-sys-color-on-surface-variant) !important;
   font: 500 14px/20px var(--md-ref-typeface-plain) !important;
   letter-spacing: 0.1px !important;
@@ -152,6 +154,7 @@
   }
 }
 [data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true']) {
+  border-radius: var(--md-sys-shape-corner-full) !important;
   color: var(--md-sys-color-on-secondary-container) !important;
   font-weight: 700 !important;
 }
@@ -320,9 +323,10 @@
   border-color: transparent !important;
   border-radius: var(--md-sys-shape-corner-extra-large) !important;
 }
-/* Its bottom bar sits 8 up from the edge, so Close clears the 28 corner. */
+/* Its bottom bar: 12 of room above the buttons, and 8 up from the edge, so Close clears the 28 corner. */
 [data-expressive='keep'] :is(.XKSfm-L9AdLc, .h1U9Be-xhiy4) .IZ65Hb-nK2kYb {
-  margin: 4px 0 8px !important;
+  margin: 0 0 8px !important;
+  padding-top: 12px !important;
 }
 /* Keep lifts the toolbar with a hard grey shadow while the note scrolls under it; a soft one in the scrim colour. */
 [data-expressive='keep'] .IZ65Hb-nK2kYb.vUSp5d {

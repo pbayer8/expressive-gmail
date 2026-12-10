@@ -7,7 +7,7 @@ import { siteFor } from '../../src/sites';
 import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/notes';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
-import { colorIsDark, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
+import { PROBE_ATTR, SKIN_STYLE_IDS, colorIsDark, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
 
 // Not vi.stubGlobal: unstubbing all globals would also remove the fake `browser` WXT installs.
 const realMatchMedia = window.matchMedia;
@@ -153,6 +153,26 @@ describe('startSkin', () => {
       expect(document.documentElement.dataset.themeMode).toBe('dark');
     } finally {
       document.body.style.backgroundColor = '';
+    }
+  });
+
+  it('reads the site’s scheme from the body alone, with its own sheets left on', () => {
+    const seen: { probe: boolean; sheetsOn: boolean }[] = [];
+    const read = window.getComputedStyle.bind(window);
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      seen.push({
+        probe: document.body.hasAttribute(PROBE_ATTR),
+        sheetsOn: SKIN_STYLE_IDS.every((id) => (document.getElementById(id) as HTMLStyleElement | null)?.disabled === false),
+      });
+      return read(el, pseudo);
+    });
+    try {
+      stop = startSkin(site, 'chrome-extension://abc/');
+      expect(seen.length).toBeGreaterThan(0);
+      expect(seen.every((s) => s.probe && s.sheetsOn)).toBe(true);
+      expect(document.body.hasAttribute(PROBE_ATTR)).toBe(false);
+    } finally {
+      spy.mockRestore();
     }
   });
 });

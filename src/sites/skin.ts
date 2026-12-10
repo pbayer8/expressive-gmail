@@ -19,7 +19,7 @@ export interface SiteSkin {
   /** The site's name as people know it, for the sheet. */
   title: string;
   css: string;
-  /** Elements whose own background shows the site's scheme, tried before body and html. */
+  /** Elements whose own background shows the site's scheme, tried before body and html. The skin must not paint them. */
   schemeProbes?: string[];
   /** The site's own choices in the theme sheet. */
   options?: SiteOption[];
@@ -48,6 +48,8 @@ const CACHE_KEY = 'expressive-gmail:theme';
 /** The skin's own <style> elements, in order. */
 export const SKIN_STYLE_IDS = ['expressive-tokens', 'expressive-colors', 'expressive-skin'];
 const ATTR = 'data-expressive';
+/** On body for the moment the skin reads the site's own background. */
+export const PROBE_ATTR = 'data-expressive-probe';
 
 /** Fonts are extension files; the CSS names them from the extension root, quoted or not once minified. */
 export function skinFontsCss(base: string, css = fontsCss): string {
@@ -118,10 +120,15 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
     parent.append(...ours);
   };
 
-  /** The site's own scheme, read with the skin switched off for one synchronous read. */
+  /**
+   * The site's own scheme, from its own page background. The frame rule (components.css) lets go of a body marked
+   * PROBE_ATTR, so the read restyles the body alone. Switching the skin's sheets off instead restyled the whole
+   * page twice on every site change and restarted every transition from the site's own values.
+   */
   const siteDark = (): boolean | null => {
-    const probes = [...(site.schemeProbes ?? []).map((s) => document.querySelector(s)), document.body, root];
-    for (const el of ours) el.disabled = true;
+    const body = document.body;
+    const probes = [...(site.schemeProbes ?? []).map((s) => document.querySelector(s)), body, root];
+    body.setAttribute(PROBE_ATTR, '');
     try {
       for (const el of probes) {
         const dark = el ? colorIsDark(getComputedStyle(el).backgroundColor) : null;
@@ -129,7 +136,7 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
       }
       return null;
     } finally {
-      for (const el of ours) el.disabled = false;
+      body.removeAttribute(PROBE_ATTR);
     }
   };
 

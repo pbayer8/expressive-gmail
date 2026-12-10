@@ -6,6 +6,12 @@
  * never layout or behaviour. `!important` because the sites' own sheets load after this one.
  */
 
+/* The frame. It lets go of a body marked data-expressive-probe, so skin.ts can read the site's own background
+   (and so its scheme) by restyling the body alone. */
+:root[data-expressive] body:not([data-expressive-probe]) {
+  background: var(--app-frame) !important;
+}
+
 :root[data-expressive] {
   accent-color: var(--md-sys-color-primary);
   scrollbar-color: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent) transparent;

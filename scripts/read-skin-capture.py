@@ -3,7 +3,7 @@
 
 usage: read-skin-capture.py <Local Extension Settings/<extension id> dir> <out dir>
 
-Writes <name>.<n>.txt for each page state and <name>.css for the site's inline CSS. Reads the LevelDB
+Writes <name>.<n>.txt for each page state and <name>.css for the site's stylesheets. Reads the LevelDB
 write-ahead logs and tables (snappy-compressed blocks) directly, so it needs nothing installed and works
 while the browser is running.
 """

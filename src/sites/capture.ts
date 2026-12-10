@@ -2,8 +2,9 @@
  * Dev tool, only in builds made with VITE_SKIN_CAPTURE=1: records a site's structure so a skin can be written
  * against the live page when no browser automation can reach it. Each distinct state of the page (a dialog or menu
  * open, a theme class, the sidebar's width) is saved once to extension storage as gzip+base64 under
- * `bg.capture.<name>.<n>`, with the site's inline CSS once under `bg.capture.<name>.css`. Tags, classes, roles,
- * control labels, sizes and a few computed styles only: no text, no input values, no image sources.
+ * `bg.capture.<name>.<n>`, with the site's stylesheets under `bg.capture.<name>.css`; Alt+Shift+C records the page
+ * as it is. Tags, classes, roles, control labels, sizes and a few computed styles only: no text, no input values,
+ * no image sources.
  */
 
 const STYLE_PROPS = [
@@ -77,9 +78,44 @@ const visible = (sel: string) =>
     return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
   }).length;
 
+/** Every sheet but ours: inline ones, linked ones the page may read, and the rest fetched by URL where CORS allows. */
+async function siteCss(ours: string[]): Promise<string> {
+  const sheets = [...document.styleSheets].filter(
+    (sheet) => !(sheet.ownerNode instanceof Element && (ours.includes(sheet.ownerNode.id) || sheet.ownerNode.closest('#expressive-ui'))),
+  );
+  const parts = await Promise.all(
+    sheets.map(async (sheet) => {
+      const label = `/* ---- ${sheet.href ?? 'inline'} */`;
+      try {
+        return `${label}\n${[...sheet.cssRules].map((r) => r.cssText).join('\n')}`;
+      } catch {
+        if (!sheet.href) return `${label} unreadable`;
+        try {
+          return `${label}\n${await (await fetch(sheet.href)).text()}`;
+        } catch {
+          return `${label} unreadable`;
+        }
+      }
+    }),
+  );
+  return parts.join('\n');
+}
+
 export function startCapture(name: string, ours: string[]): () => void {
   const seen = new Set<string>();
-  let n = 0;
+  // This page load's records (at most 40), numbered on from earlier loads so a reload overwrites nothing.
+  let count = 0;
+  const prefix = `bg.capture.${name}.`;
+  const firstIndex = browser.storage.local.get(null).then(
+    (all) =>
+      Math.max(
+        -1,
+        ...Object.keys(all)
+          .filter((k) => k.startsWith(prefix))
+          .map((k) => Number(k.slice(prefix.length)))
+          .filter(Number.isInteger),
+      ) + 1,
+  );
   let timer = 0;
   // Popups in Google's Closure apps are body children shown and hidden with inline display, so the signature
   // names the visible ones (first class) along with whatever is expanded.
@@ -108,21 +144,17 @@ export function startCapture(name: string, ours: string[]): () => void {
       `w=${Math.round(innerWidth / 200)}`,
     ].join(' ');
 
-  const record = async () => {
-    const sig = signature();
-    if (seen.has(sig) || !document.body || n >= 40) return;
+  // Alt+Shift+C records the page as it is, for states the signature doesn't tell apart (a selected note).
+  const record = async (manual = false) => {
+    const sig = signature() + (manual ? ` manual=${count}` : '');
+    if (seen.has(sig) || !document.body || count >= 40) return;
     seen.add(sig);
+    const index = count++;
     const out: string[] = [`# ${sig}`, `# viewport ${innerWidth}x${innerHeight} dpr ${devicePixelRatio} at ${new Date().toISOString()}`];
     describe(document.documentElement, 0, out);
-    const key = `bg.capture.${name}.${n++}`;
-    await browser.storage.local.set({ [key]: await pack(out.join('\n')) });
-    if (n === 1) {
-      const css = [...document.querySelectorAll('style')]
-        .filter((s) => !ours.includes(s.id))
-        .map((s) => s.textContent ?? '')
-        .join('\n/* ---- */\n');
-      await browser.storage.local.set({ [`bg.capture.${name}.css`]: await pack(css) });
-    }
+    await browser.storage.local.set({ [`${prefix}${(await firstIndex) + index}`]: await pack(out.join('\n')) });
+    // The site's sheets with the first record and again with each manual one, since sites load some lazily.
+    if (index === 0 || manual) await browser.storage.local.set({ [`bg.capture.${name}.css`]: await pack(await siteCss(ours)) });
   };
   // Debounced, but never more than 2.5s behind, since some pages never go quiet.
   let first = 0;
@@ -144,9 +176,14 @@ export function startCapture(name: string, ours: string[]): () => void {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
   window.addEventListener('resize', schedule);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.altKey && e.shiftKey && e.code === 'KeyC') void record(true).catch(() => undefined);
+  };
+  window.addEventListener('keydown', onKey, true);
   return () => {
     observer.disconnect();
     clearTimeout(timer);
     window.removeEventListener('resize', schedule);
+    window.removeEventListener('keydown', onKey, true);
   };
 }
