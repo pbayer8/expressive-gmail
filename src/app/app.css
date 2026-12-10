@@ -1,6 +1,7 @@
 /* App layout and feature styles. Components live in ui/ui.css. */
 
 @import './theme/roles.css';
+@import './features/settings/sheet.css';
 
 /* Google Sans Flex with its rounded axis. */
 .md-emphasized.md-headline-medium,
@@ -598,12 +599,6 @@
 @container (max-width: 560px) {
   .advanced-search {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@keyframes m3-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.94) translateY(-6px);
   }
 }
 .advanced-search__head {
@@ -4067,254 +4062,6 @@ button.att-chip:focus-visible {
   gap: 8px;
 }
 
-/* ---------- Side sheet (quick settings) ---------- */
-.m3-scrim--light {
-  background: var(--app-scrim-light);
-}
-.side-sheet {
-  position: fixed;
-  z-index: 801;
-  top: var(--app-gutter);
-  right: var(--app-gutter);
-  bottom: var(--app-gutter);
-  width: min(360px, calc(100vw - 2 * var(--app-gutter)));
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-surface-container-low);
-  box-shadow: var(--md-sys-elevation-3);
-  outline: none;
-  overflow: hidden;
-  transition:
-    transform var(--md-sys-motion-spatial-default),
-    opacity var(--md-sys-motion-effects-default);
-}
-.side-sheet[data-starting-style],
-.side-sheet[data-ending-style] {
-  transform: translateX(calc(100% + 24px));
-}
-.side-sheet[data-ending-style] {
-  transition: transform var(--md-sys-motion-effects-default);
-}
-.side-sheet__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  /* The close glyph ends on the body's 24px edge. */
-  padding: 12px 16px 12px 24px;
-}
-.side-sheet__title {
-  margin: 0;
-  font-variation-settings: 'ROND' 100;
-}
-.side-sheet__body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.side-sheet__body > * {
-  flex-shrink: 0;
-}
-.side-sheet__all {
-  align-self: stretch;
-  margin-bottom: 8px;
-}
-.qs-section {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 0 12px;
-}
-.qs-title {
-  margin: 0 0 8px;
-  color: var(--md-sys-color-on-surface);
-}
-.ui-scale-slider__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-.ui-scale-slider__value {
-  color: var(--md-sys-color-primary);
-  font-variant-numeric: tabular-nums;
-}
-.radio-row,
-.switch-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 44px;
-  cursor: pointer;
-  color: var(--md-sys-color-on-surface);
-}
-.switch-row {
-  justify-content: space-between;
-}
-/* The ring sits on the section's edge; its state layer spills into the padding. */
-.radio-row > .m3-radio {
-  margin-inline-start: 0;
-}
-.swatches-wallpaper {
-  /* Six across: your picture, Google, 14 presets, random and your own colour make three even rows. */
-  display: grid;
-  --swatch: 48px;
-  grid-template-columns: repeat(6, var(--swatch));
-  justify-content: space-between;
-  row-gap: 10px;
-  margin-top: 16px;
-}
-.swatch-wallpaper {
-  position: relative;
-  /* A fixed size: Safari stretches a grid item's aspect-ratio box to its row, which made ovals. */
-  width: var(--swatch);
-  height: var(--swatch);
-  padding: 4px;
-  border: none;
-  border-radius: 50%;
-  background: var(--md-sys-color-surface-container-highest);
-  cursor: pointer;
-  transition: background-color var(--md-sys-motion-effects-fast);
-}
-/* Six 48px swatches need about 290px; the narrowest phones get smaller ones. */
-@media (max-width: 370px) {
-  .swatches-wallpaper {
-    --swatch: 38px;
-  }
-}
-.swatch-wallpaper[aria-pressed='true'],
-.swatch-wallpaper[data-selected] {
-  background: var(--md-sys-color-primary);
-}
-.swatch-wallpaper__disc {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-}
-.swatch-wallpaper__disc > :first-child {
-  grid-row: 1 / span 2;
-}
-/* The shuffle mark on a plain tonal disc, apart from the colour wheel beside it. */
-.swatch-wallpaper__disc--shuffle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-}
-/* The colour wheel, with a hole for the palette. */
-.swatch-wallpaper__disc--any {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle, var(--md-sys-color-surface-container-highest) 52%, transparent 53%),
-    conic-gradient(#ea4335, #fbbc04, #34a853, #00acc1, #4285f4, #a142f4, #ea4335);
-  color: var(--md-sys-color-on-surface-variant);
-}
-.swatch-wallpaper--custom input,
-.seed-dot input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.swatch-wallpaper--custom:has(input:focus-visible),
-.seed-dot:has(input:focus-visible) {
-  outline: 3px solid var(--md-sys-color-secondary);
-  outline-offset: 2px;
-}
-.swatch-wallpaper__check {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  /* Cut out of the ring it sits on. */
-  box-shadow: 0 0 0 2px var(--md-sys-color-surface-container-low);
-  animation: m3-pop 260ms var(--md-spring-0-8);
-}
-
-/* ConnectedButtonGroup tokens: 2px apart, outer corners full, inner 8 (pressed 4), the selected segment a full pill; the pressed segment widens 15%. */
-.button-group {
-  display: inline-flex;
-  gap: 2px;
-  flex-wrap: nowrap;
-  --bg-outer: 20px;
-}
-.button-group.m3-size--xs {
-  --bg-outer: 16px;
-}
-.button-group__item {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  border: none;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
-  font: 500 14px/20px var(--md-ref-typeface-plain);
-  letter-spacing: 0.1px;
-  cursor: pointer;
-  border-radius: 8px;
-  isolation: isolate;
-  flex: 1 1 auto;
-  white-space: nowrap;
-  transition:
-    border-radius var(--md-sys-motion-spatial-fast),
-    background-color var(--md-sys-motion-effects-default),
-    color var(--md-sys-motion-effects-default),
-    flex-grow var(--md-sys-motion-spatial-fast);
-}
-.button-group__item > :not(.m3-ripple) {
-  position: relative;
-  z-index: 1;
-}
-.button-group__item:first-child {
-  border-radius: var(--bg-outer) 8px 8px var(--bg-outer);
-}
-.button-group__item:last-child {
-  border-radius: 8px var(--bg-outer) var(--bg-outer) 8px;
-}
-.button-group__item:active {
-  border-radius: 4px;
-  flex-grow: 1.15;
-}
-.button-group__item:first-child:active {
-  border-radius: var(--bg-outer) 4px 4px var(--bg-outer);
-}
-.button-group__item:last-child:active {
-  border-radius: 4px var(--bg-outer) var(--bg-outer) 4px;
-}
-.button-group__item[data-selected],
-.button-group__item[data-selected]:active {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border-radius: var(--bg-outer);
-}
-.button-group.m3-size--xs .button-group__item {
-  height: 32px;
-  padding: 0 12px;
-  gap: 4px;
-}
-
 /* ---------- Settings ---------- */
 .settings {
   position: fixed;
@@ -4895,13 +4642,6 @@ button.att-chip:focus-visible {
 .seed-dot--shuffle {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
-}
-/* Each roll turns the mark once, so a click landing on a similar colour still answers. */
-.shuffle-turn {
-  animation: shuffle-turn var(--md-sys-motion-spatial-default);
-}
-@keyframes shuffle-turn {
-  from { transform: rotate(-180deg); }
 }
 .seed-dot[data-light] {
   color: #1f1f1f;

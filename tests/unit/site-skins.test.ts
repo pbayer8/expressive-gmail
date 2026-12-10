@@ -1,18 +1,22 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { DEFAULT_SETTINGS, useSettingsStore } from '../../src/app/state/settings';
 import { googleVars } from '../../src/app/theme/google-palette';
 import { DEFAULT_THEME, SETTINGS_KEY, themeChoice, themeVars } from '../../src/app/theme/scheme';
+import { Hct, argbFromHex } from '@material/material-color-utilities';
 import { siteFor } from '../../src/sites';
+import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/notes';
+import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
 import { colorIsDark, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
 
-const settle = () => new Promise((r) => setTimeout(r, 0));
-
+// Not vi.stubGlobal: unstubbing all globals would also remove the fake `browser` WXT installs.
+const realMatchMedia = window.matchMedia;
 function stubSystemDark(dark: boolean) {
-  vi.stubGlobal('matchMedia', (query: string) => ({
+  window.matchMedia = ((query: string) => ({
     matches: query.includes('dark') ? dark : false,
     addEventListener() {},
     removeEventListener() {},
-  }));
+  })) as unknown as typeof window.matchMedia;
 }
 
 describe('theme choice from stored settings', () => {
@@ -69,18 +73,23 @@ describe('site skin helpers', () => {
 });
 
 describe('startSkin', () => {
-  const site = { host: 'keep.google.com', name: 'keep', css: '.note{color:red}' };
+  const site = { host: 'keep.google.com', name: 'keep', title: 'Keep', css: '.note{color:red}' };
   let stop: (() => void) | undefined;
 
-  beforeEach(() => {
-    fakeBrowser.reset();
+  // Cleared, not reset: a reset drops the storage listener the app wires once per page.
+  beforeEach(async () => {
+    await fakeBrowser.storage.local.clear();
     localStorage.clear();
     stubSystemDark(false);
   });
-  afterEach(() => {
+  // The settings store is one per page; let each test's load land before the next starts.
+  afterEach(async () => {
+    await vi.waitFor(() => expect(useSettingsStore.getState().loaded).toBe(true));
     stop?.();
     stop = undefined;
-    vi.unstubAllGlobals();
+    useSettingsStore.setState({ settings: DEFAULT_SETTINGS, loaded: false });
+    useSitePrefs.setState({ all: {} });
+    window.matchMedia = realMatchMedia;
   });
 
   const colors = () => document.getElementById('expressive-colors')!.textContent!;
@@ -103,16 +112,38 @@ describe('startSkin', () => {
   it('follows the theme from Settings, live', async () => {
     await fakeBrowser.storage.local.set({ [SETTINGS_KEY]: { themeMode: 'dark' } });
     stop = startSkin(site, 'chrome-extension://abc/');
-    await settle();
-    expect(document.documentElement.dataset.themeMode).toBe('dark');
+    await vi.waitFor(() => expect(document.documentElement.dataset.themeMode).toBe('dark'));
     expect(colors()).toBe(varsCss(googleVars(true)));
 
     await fakeBrowser.storage.local.set({ [SETTINGS_KEY]: { themeMode: 'light', themeSource: 'dynamic', seed: '#386a20' } });
-    await settle();
-    expect(document.documentElement.dataset.themeSource).toBe('dynamic');
+    await vi.waitFor(() => expect(document.documentElement.dataset.themeSource).toBe('dynamic'));
     expect(colors()).toBe(varsCss(themeVars({ ...DEFAULT_THEME, themeSource: 'dynamic', seed: '#386a20' }, false)));
     // Cached for the next load's first paint.
     expect(JSON.parse(localStorage.getItem('expressive-gmail:theme')!).seed).toBe('#386a20');
+  });
+
+  it('a frame queued before the cleanup does not put the skin back', async () => {
+    stop = startSkin(site, 'chrome-extension://abc/');
+    document.body.className = 'changed';
+    stop();
+    stop = undefined;
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    expect(document.querySelector('[id^="expressive-"]')).toBeNull();
+    document.body.className = '';
+  });
+
+  it('adds the site’s theme CSS after the roles, and redoes it when a site choice changes', async () => {
+    const options = [{ key: 'notes', title: 'Note colors', choices: [{ value: 'tonal', label: 'Match theme' }, { value: 'keep', label: 'Keep’s' }], default: 'tonal' }];
+    const themeCss = vi.fn(({ dark, prefs }: { dark: boolean; prefs: Record<string, string> }, vars: Record<string, string>) =>
+      prefs.notes === 'tonal' ? `.n{--p:${vars['--md-sys-color-primary']};--d:${dark}}` : '',
+    );
+    stop = startSkin({ ...site, options, themeCss }, 'chrome-extension://abc/');
+    expect(colors()).toBe(varsCss(googleVars(false)) + `.n{--p:${googleVars(false)['--md-sys-color-primary']};--d:false}`);
+    expect(document.documentElement.getAttribute('data-expressive-notes')).toBe('tonal');
+
+    setSitePref('keep', 'notes', 'keep');
+    await vi.waitFor(() => expect(document.documentElement.getAttribute('data-expressive-notes')).toBe('keep'));
+    expect(colors()).toBe(varsCss(googleVars(false)));
   });
 
   it('in system mode, follows the site’s own dark scheme over the OS', () => {
@@ -122,6 +153,36 @@ describe('startSkin', () => {
       expect(document.documentElement.dataset.themeMode).toBe('dark');
     } finally {
       document.body.style.backgroundColor = '';
+    }
+  });
+});
+
+describe('site choices', () => {
+  const options = [{ key: 'notes', title: 'Note colors', choices: [{ value: 'tonal', label: 'Match theme' }, { value: 'keep', label: 'Keep’s' }], default: 'tonal' }];
+
+  it('keeps a stored choice that still exists and defaults the rest', () => {
+    expect(prefsFor(options, undefined)).toEqual({ notes: 'tonal' });
+    expect(prefsFor(options, { notes: 'keep', stale: 'x' })).toEqual({ notes: 'keep' });
+    expect(prefsFor(options, { notes: 'gone' })).toEqual({ notes: 'tonal' });
+  });
+});
+
+describe('Keep note colors', () => {
+  it('writes tones for each of Keep’s colour classes', () => {
+    const css = noteColorsCss('#0b57d0', false);
+    const coral = noteTones(KEEP_COLORS[0]!, '#0b57d0', false);
+    expect(css).toContain(`.oq6NAc-h1U9Be-hxXJme{--note-bg:${coral.bg};--note-fg:${coral.fg};`);
+    expect(css.match(/-h1U9Be-hxXJme\{/g)).toHaveLength(KEEP_COLORS.length);
+    expect(new Set(KEEP_COLORS.map((c) => c.code)).size).toBe(KEEP_COLORS.length);
+  });
+
+  it('gives each colour light and dark container tones with readable text', () => {
+    const tone = (hex: string) => Hct.fromInt(argbFromHex(hex)).tone;
+    for (const color of KEEP_COLORS) {
+      const light = noteTones(color, '#0b57d0', false);
+      const dark = noteTones(color, '#a8c7fa', true);
+      expect(tone(light.bg) - tone(light.fg)).toBeGreaterThan(70);
+      expect(tone(dark.fg) - tone(dark.bg)).toBeGreaterThan(55);
     }
   });
 });

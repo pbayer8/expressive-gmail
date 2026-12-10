@@ -1,0 +1,152 @@
+/**
+ * Dev tool, only in builds made with VITE_SKIN_CAPTURE=1: records a site's structure so a skin can be written
+ * against the live page when no browser automation can reach it. Each distinct state of the page (a dialog or menu
+ * open, a theme class, the sidebar's width) is saved once to extension storage as gzip+base64 under
+ * `bg.capture.<name>.<n>`, with the site's inline CSS once under `bg.capture.<name>.css`. Tags, classes, roles,
+ * control labels, sizes and a few computed styles only: no text, no input values, no image sources.
+ */
+
+const STYLE_PROPS = [
+  'display',
+  'position',
+  'backgroundColor',
+  'color',
+  'borderRadius',
+  'boxShadow',
+  'borderTop',
+  'padding',
+  'margin',
+  'overflowY',
+  'zIndex',
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'lineHeight',
+  'transform',
+] as const;
+const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'path', 'g', 'defs', 'use', 'circle', 'rect', 'polygon']);
+const LABELLED = '[role=button],button,[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=checkbox],[role=dialog],[role=menu],[role=toolbar],[role=search],[role=navigation],[role=main],a';
+const MAX_NODES = 4000;
+
+function describe(el: Element, depth: number, out: string[], parentStyle?: CSSStyleDeclaration) {
+  if (out.length >= MAX_NODES || SKIP.has(el.tagName)) return;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0 && depth > 3 && el.children.length === 0) return;
+  const cs = getComputedStyle(el);
+  const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).join('.') : '';
+  const attrs: string[] = [];
+  for (const name of ['role', 'aria-selected', 'aria-checked', 'aria-expanded', 'aria-hidden', 'contenteditable', 'tabindex', 'id']) {
+    const v = el.getAttribute(name);
+    if (v !== null) attrs.push(`${name}=${v.slice(0, 24)}`);
+  }
+  const label = el.matches(LABELLED) ? el.getAttribute('aria-label') : null;
+  if (label) attrs.push(`label="${label.slice(0, 32)}"`);
+  const inline = el.getAttribute('style');
+  if (inline) attrs.push(`style="${inline.replace(/url\([^)]*\)/g, 'url()').slice(0, 120)}"`);
+  const styles: string[] = [];
+  for (const p of STYLE_PROPS) {
+    const v = cs[p];
+    if (!v || v === 'none' || v === 'normal' || v === 'auto' || v === '0px' || v === 'rgba(0, 0, 0, 0)' || v === 'static' || v === 'visible') continue;
+    if (parentStyle && ['color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(p) && parentStyle[p] === v) continue;
+    styles.push(`${p}:${v.length > 90 ? v.slice(0, 90) + '…' : v}`);
+  }
+  out.push(
+    `${'  '.repeat(depth)}${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}${attrs.length ? ' [' + attrs.join(' ') + ']' : ''} @${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}${styles.length ? ' {' + styles.join('; ') + '}' : ''}`,
+  );
+  let n = 0;
+  for (const child of el.children) {
+    if (++n > 40) {
+      out.push(`${'  '.repeat(depth + 1)}… ${el.children.length - 40} more`);
+      break;
+    }
+    describe(child, depth + 1, out, cs);
+  }
+}
+
+async function pack(text: string): Promise<string> {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+const visible = (sel: string) =>
+  [...document.querySelectorAll(sel)].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+  }).length;
+
+export function startCapture(name: string, ours: string[]): () => void {
+  const seen = new Set<string>();
+  let n = 0;
+  let timer = 0;
+  // Popups in Google's Closure apps are body children shown and hidden with inline display, so the signature
+  // names the visible ones (first class) along with whatever is expanded.
+  const overlays = () =>
+    [...(document.body?.children ?? [])]
+      .filter((el) => {
+        if (el.id === 'expressive-ui') return false;
+        const cs = getComputedStyle(el);
+        if (cs.position !== 'fixed' && cs.position !== 'absolute') return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0';
+      })
+      .map((el) => (typeof el.className === 'string' ? el.className.split(/\s+/)[0] : el.tagName) || el.tagName)
+      .sort()
+      .join(',');
+  const signature = () =>
+    [
+      `dialogs=${visible('[role=dialog]')}`,
+      `menus=${visible('[role=menu],[role=listbox]')}`,
+      `overlays=${overlays()}`,
+      `expanded=${[...document.querySelectorAll('[aria-expanded=true]')].map((el) => el.getAttribute('aria-label')?.slice(0, 16) ?? el.tagName).join(',')}`,
+      `html=${document.documentElement.className}`,
+      `body=${document.body?.className ?? ''}`,
+      `path=${location.pathname.replace(/\d+/g, 'N').replace(/#.*/, '')}#${location.hash.split('/')[0]}`,
+      `nav=${Math.round(document.querySelector('[role=navigation]')?.getBoundingClientRect().width ?? -1)}`,
+      `w=${Math.round(innerWidth / 200)}`,
+    ].join(' ');
+
+  const record = async () => {
+    const sig = signature();
+    if (seen.has(sig) || !document.body || n >= 40) return;
+    seen.add(sig);
+    const out: string[] = [`# ${sig}`, `# viewport ${innerWidth}x${innerHeight} dpr ${devicePixelRatio} at ${new Date().toISOString()}`];
+    describe(document.documentElement, 0, out);
+    const key = `bg.capture.${name}.${n++}`;
+    await browser.storage.local.set({ [key]: await pack(out.join('\n')) });
+    if (n === 1) {
+      const css = [...document.querySelectorAll('style')]
+        .filter((s) => !ours.includes(s.id))
+        .map((s) => s.textContent ?? '')
+        .join('\n/* ---- */\n');
+      await browser.storage.local.set({ [`bg.capture.${name}.css`]: await pack(css) });
+    }
+  };
+  // Debounced, but never more than 2.5s behind, since some pages never go quiet.
+  let first = 0;
+  const run = () => {
+    first = 0;
+    void record().catch(() => undefined);
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    const now = performance.now();
+    if (!first) first = now;
+    timer = window.setTimeout(run, Math.max(0, Math.min(700, first + 2500 - now)));
+  };
+  const observer = new MutationObserver(schedule);
+  const start = () => {
+    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-hidden', 'style'] });
+    timer = window.setTimeout(run, 3000);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+  window.addEventListener('resize', schedule);
+  return () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    window.removeEventListener('resize', schedule);
+  };
+}

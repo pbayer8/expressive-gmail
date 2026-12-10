@@ -4,7 +4,6 @@ import { normalizeHex } from '../../theme/color';
 import { isRandomTheme, rollTabRandom, updateSettings, useSettings } from '../../state/settings';
 import { Icon } from '../../ui/Icon';
 import { colorsFor } from '../wallpaper/Swatch';
-import { usePictureChoice } from '../wallpaper/colors';
 
 // The system picker reports every step of a drag, each a new theme and a settings write;
 // follow at a pace storage and other tabs keep up with.
@@ -25,13 +24,13 @@ function follow(hex: string) {
   );
 }
 
-/** Opens the system picker the first time and while it's the theme; while a preset is in use, a click brings it back. */
-function useCustomColor() {
+/** Opens the system picker the first time and while it's the theme; while a preset is in use, a click brings it back.
+ * `pictureSelected` comes from the caller, so pages without the mail client (src/sites/) can use the swatches. */
+function useCustomColor(pictureSelected: boolean) {
   const custom = useSettings((s) => s.customSeed);
   const seed = useSettings((s) => s.seed);
   // A colour from your picture that was also kept as yours shows as the picture's.
-  const picture = usePictureChoice();
-  const selected = useSettings((s) => s.themeSource === 'dynamic' && !!s.customSeed && s.seed === s.customSeed) && !picture?.selected;
+  const selected = useSettings((s) => s.themeSource === 'dynamic' && !!s.customSeed && s.seed === s.customSeed) && !pictureSelected;
   const ref = useRef<HTMLInputElement>(null);
   const start = custom || seed;
   // Left uncontrolled so a value React writes back mid-drag can't pull the picker; kept in step otherwise.
@@ -108,8 +107,8 @@ export function RandomSwatch() {
   );
 }
 
-export function CustomSwatch() {
-  const { custom, selected, label, input } = useCustomColor();
+export function CustomSwatch({ pictureSelected = false }: { pictureSelected?: boolean }) {
+  const { custom, selected, label, input } = useCustomColor(pictureSelected);
   const colors = custom ? colorsFor(custom) : null;
   return (
     <label className="swatch-wallpaper swatch-wallpaper--custom" data-selected={selected || undefined} title={label}>
@@ -154,8 +153,8 @@ export function RandomSeedDot() {
   );
 }
 
-export function CustomSeedDot() {
-  const { custom, selected, label, input } = useCustomColor();
+export function CustomSeedDot({ pictureSelected = false }: { pictureSelected?: boolean }) {
+  const { custom, selected, label, input } = useCustomColor(pictureSelected);
   const light = !!custom && Hct.fromInt(argbFromHex(custom)).tone > 60;
   return (
     <label

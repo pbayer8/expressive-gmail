@@ -7,6 +7,7 @@ import type { Label } from '../../data/types';
 import { classicGmail, openUrl } from '../../lib/host';
 import { SEED_PRESETS, labelDotColor, type SchemeVariant } from '../../theme/color';
 import { CustomSeedDot, RandomSeedDot } from './ColorChoices';
+import { CONTRAST_OPTIONS, THEME_MODE_OPTIONS, VARIANT_OPTIONS } from './themeOptions';
 import { useResolvedDark } from '../../theme/ThemeProvider';
 import { updateSettings, useSettings, useSettingsStore, type Settings, type Split, type Template } from '../../state/settings';
 import { useUi } from '../../state/ui';
@@ -502,11 +503,7 @@ function Appearance({ focus }: { focus?: string }) {
           size="xs"
           value={s.themeMode}
           onChange={(themeMode) => updateSettings({ themeMode })}
-          options={[
-            { value: 'light', label: 'Light' },
-            { value: 'dark', label: 'Dark' },
-            { value: 'system', label: 'System' },
-          ]}
+          options={THEME_MODE_OPTIONS.map(({ value, label }) => ({ value, label }))}
         />
       </Row>
       <Row
@@ -544,7 +541,7 @@ function Appearance({ focus }: { focus?: string }) {
                 </button>
               ))}
               <RandomSeedDot />
-              <CustomSeedDot />
+              <CustomSeedDot pictureSelected={picture?.selected} />
             </span>
           </Row>
           <Row title="Style" keywords="palette vibrant expressive tonal neutral">
@@ -553,12 +550,7 @@ function Appearance({ focus }: { focus?: string }) {
               label="Style"
               value={s.variant}
               onChange={(variant: SchemeVariant) => updateSettings({ variant })}
-              options={[
-                ['tonal-spot', 'Tonal spot'],
-                ['vibrant', 'Vibrant'],
-                ['expressive', 'Expressive'],
-                ['neutral', 'Neutral'],
-              ]}
+              options={VARIANT_OPTIONS.map(({ value, label }) => [value, label] as [SchemeVariant, string])}
             />
           </Row>
           <Row title="Contrast" keywords="accessibility high">
@@ -567,11 +559,7 @@ function Appearance({ focus }: { focus?: string }) {
               size="xs"
               value={String(s.contrast) as '0' | '0.5' | '1'}
               onChange={(v) => updateSettings({ contrast: Number(v) })}
-              options={[
-                { value: '0', label: 'Standard' },
-                { value: '0.5', label: 'Medium' },
-                { value: '1', label: 'High' },
-              ]}
+              options={CONTRAST_OPTIONS}
             />
           </Row>
         </>

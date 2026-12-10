@@ -26,7 +26,6 @@
 
 /* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
 [data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe) *) {
-  padding: 4px !important;
   border: none !important;
   border-radius: var(--md-sys-shape-corner-large) !important;
   background: var(--app-menu-bg) !important;
@@ -34,16 +33,20 @@
   color: var(--md-sys-color-on-surface) !important;
   font-family: var(--md-ref-typeface-plain) !important;
 }
+/* An open menu holds the page still, as the app's menus do, so it never drifts off its button. Google's menus sit on
+   body and hide with aria-hidden; the gutter stays so nothing shifts. */
+:root[data-expressive]:has(> body > [role='menu'][aria-hidden='false']) {
+  overflow: hidden !important;
+  scrollbar-gutter: stable;
+}
 [data-expressive] .VfPpkd-xl07Ob-XxIAqe :is([role='menu'], [role='listbox']) {
   padding: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 [data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']) {
-  min-height: 44px;
   border-radius: var(--md-sys-shape-corner-extra-small) !important;
-  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
-  letter-spacing: 0.1px !important;
+  font-family: var(--md-ref-typeface-plain) !important;
   transition:
     border-radius var(--md-sys-motion-spatial-fast),
     background-color var(--md-sys-motion-effects-fast) !important;

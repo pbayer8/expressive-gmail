@@ -1,26 +1,17 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { SEED_PRESETS } from '../../theme/color';
 import { updateSettings, useSettings, type Density, type InboxType, type ReadingPane } from '../../state/settings';
 import { useUi } from '../../state/ui';
 import { Button, IconButton } from '../../ui/Button';
 import { ConnectedButtonGroup } from '../../ui/ButtonGroup';
 import { Switch } from '../../ui/Switch';
 import { classicGmail } from '../../lib/host';
-import { Swatch } from '../wallpaper/Swatch';
 import { applyPictureColors, usePictureChoice } from '../wallpaper/colors';
-import { CustomSwatch, RandomSwatch } from './ColorChoices';
+import { RadioRow as Radio } from './RadioRow';
+import { ThemeSwatches } from './ThemeSwatches';
+import { THEME_MODE_OPTIONS } from './themeOptions';
 import { openAllSettings } from './lazy';
 import { UiScaleSlider } from './UiScaleChoice';
 import { uiScaleAvailable } from '../../theme/uiScale';
-
-function Radio<T extends string>({ name, value, current, onChange, children }: { name: string; value: T; current: T; onChange: (v: T) => void; children: React.ReactNode }) {
-  return (
-    <label className="radio-row">
-      <input type="radio" name={name} checked={value === current} onChange={() => onChange(value)} className="m3-radio" />
-      <span className="md-body-large">{children}</span>
-    </label>
-  );
-}
 
 export function QuickSettings() {
   const open = useUi((s) => s.quickSettings);
@@ -51,35 +42,9 @@ export function QuickSettings() {
                 label="Theme"
                 value={s.themeMode}
                 onChange={(themeMode) => updateSettings({ themeMode })}
-                options={[
-                  { value: 'light', label: 'Light', icon: 'light_mode' },
-                  { value: 'dark', label: 'Dark', icon: 'dark_mode' },
-                  { value: 'system', label: 'System', icon: 'brightness_auto' },
-                ]}
+                options={THEME_MODE_OPTIONS}
               />
-              <div className="swatches-wallpaper" role="group" aria-label="Colors">
-                {picture && (
-                  <Swatch
-                    seed={picture.seed}
-                    label="From your picture"
-                    selected={picture.selected}
-                    photo={picture.url ? { url: picture.url, colors: picture.colors } : undefined}
-                    onClick={() => void applyPictureColors()}
-                  />
-                )}
-                <Swatch seed="#0b57d0" google label="Google" selected={s.themeSource === 'google'} onClick={() => updateSettings({ themeSource: 'google' })} />
-                {SEED_PRESETS.map((p) => (
-                  <Swatch
-                    key={p.seed}
-                    seed={p.seed}
-                    label={p.name}
-                    selected={s.themeSource === 'dynamic' && s.seed === p.seed}
-                    onClick={() => updateSettings({ themeSource: 'dynamic', seed: p.seed })}
-                  />
-                ))}
-                <RandomSwatch />
-                <CustomSwatch />
-              </div>
+              <ThemeSwatches picture={picture && { ...picture, apply: () => void applyPictureColors() }} />
             </section>
 
             {scalable && (

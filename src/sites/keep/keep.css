@@ -1,19 +1,38 @@
 /*
- * Google Keep in the Gmail app's look: the frame colour behind everything, a search pill in the top bar,
- * pill indicators in the sidebar, note cards as app panes, and "Take a note" in the compose colour.
- * Surface roles come from roles.css (--app-frame, --app-pane, --app-compose, --search-bg, --row-selected).
+ * Google Keep in the Gmail app's look: the frame colour behind everything, a search pill in the top bar, the
+ * app's rail in the sidebar, note cards as panes, "Take a note" in the compose colour, and note colours as
+ * tonal containers drawn from the theme (notes.ts works them out; "Keep's" leaves Keep's own).
+ * Surface roles come from roles.css (--app-frame, --app-pane, --app-compose, --search-bg, --app-menu-bg).
  *
- * Keep ships obfuscated class names that have held for years; each one is named once here:
- *   .PvRhvb / .PvRhvb-ibnC6b[role=tab]  sidebar and its entries (.gk6SMd is the current one)
- *   .RfDI4d-bN97Pc                      the notes grid
- *   .IZ65Hb-TBnied                      a note card (and the composer's card)
- *   .h1U9Be-xhiy4 > .di8rgd-r4nke       the composer ("Take a note")
- *   .fmcmS-LwH6nd                       the composer's title
- *   .neVct-LS81yb-tJHJj                 "Pinned" / "Others" headers
- * Note colours and backgrounds are the person's own and stay Keep's.
+ * Keep's renamed classes, each named once here:
+ *   header form[role=search]               the Google bar's search pill
+ *   .Q0hgme-Bz112c-LgbsSe                  icon buttons (.VIpgJd-LgbsSe-ZmdkE while hovered)
+ *   .PvRhvb-bN97Pc                         the sidebar's fixed surface; .PvRhvb-qAWA2 on its parent while collapsed
+ *   .PvRhvb-ibnC6b[role=tab]               a sidebar entry; .gk6SMd the current one; .PvRhvb-hSRGPd the licences link
+ *   .neVct-LS81yb-tJHJj                    "Pinned" / "Others"
+ *   .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb         the composer ("Take a note"); .fmcmS-LwH6nd its placeholder
+ *   .gkA7Yd-sKfxWe                         the notes grid
+ *   .IZ65Hb-n0tgWb / .IZ65Hb-TBnied        a note's frame (Keep moves it with transform) and its card
+ *   .<code>-h1U9Be-hxXJme                  a note colour on the card, its select check and its swatch;
+ *                                          zTETae is no colour, notes.ts lists the rest
+ *   .h1U9Be-AHe6Kc-sKfxWe                  a note with a background picture
+ *   .IZ65Hb-r4nke-haAclf                   a note's title
+ *   .Q0hgme-XPtOyb / .XPtOyb-fmcmS         label and reminder chips, and their text
+ *   .IZ65Hb-NGme3c                         a note's select check
+ *   .VIpgJd-TUo6Hb.XKSfm-L9AdLc            the open note; .XKSfm-L9AdLc-AHe6Kc its scrim
+ *   .Q0hgme-fmcmS-LgbsSe                   text buttons; .IZ65Hb-iib5kc a note's Close
+ *   .IZ65Hb-jfdpUb-fmcmS                   a note's "Edited" time
+ *   .IZ65Hb-nK2kYb                         a note's bottom toolbar; .vUSp5d while the note scrolls under it
+ *   .IZ65Hb-hSRGPd-V68bde                  the popup on a link in a note
+ *   .nEeMgc-V68bde-sKfxWe                  the background options popup: colour swatches (.Q0hgme-hxXJme-LgbsSe) and
+ *                                          picture options (.AHe6Kc-LgbsSe-sKfxWe, ring .AHe6Kc-LgbsSe-VtOx3e)
+ *   .VIpgJd-xl07Ob / .VIpgJd-j7LFlb        menus and their items (.VIpgJd-j7LFlb-ZmdkE highlighted, -bN97Pc content)
+ *   .zyxPWd-L9AdLc                         the reminder popup
+ *   .Q0hgme-suEOdc / .suEOdc-AHe6Kc        tooltip and its reveal circle
  */
 
-/* Frame and type. Text colour stays Keep's except on surfaces painted here, so a coloured note keeps Keep's text on it. */
+/* ---------- Frame ---------- */
+
 [data-expressive='keep'] body {
   background: var(--app-frame) !important;
   font-family: var(--md-ref-typeface-plain) !important;
@@ -21,7 +40,8 @@
   font-optical-sizing: auto;
 }
 
-/* Top bar: sits on the frame with no edge or shadow, as the app's top bar does. */
+/* ---------- Top bar ---------- Sits on the frame with no edge or shadow, as the app's top bar does. */
+
 [data-expressive='keep'] header:has(form[role='search']) {
   background: var(--app-frame) !important;
   border-color: transparent !important;
@@ -31,7 +51,7 @@
   border-radius: var(--md-sys-shape-corner-full) !important;
 }
 
-/* Search: the app's search pill (.search__bar), with a hover state layer. */
+/* Search: the app's search pill, with a hover state layer. */
 [data-expressive='keep'] header form[role='search'] {
   border: none !important;
   border-radius: var(--md-sys-shape-corner-full) !important;
@@ -58,30 +78,103 @@
   color: var(--md-sys-color-on-surface-variant) !important;
 }
 
-/* Sidebar: the app's rail items (.rail-item): full pills, secondary container when current. */
-[data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab'] {
+/* Icon buttons everywhere: a state layer in their own colour, and the Expressive press, squaring off a step. */
+[data-expressive='keep'] .Q0hgme-Bz112c-LgbsSe {
   border-radius: var(--md-sys-shape-corner-full) !important;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive='keep'] .Q0hgme-Bz112c-LgbsSe.VIpgJd-LgbsSe-ZmdkE {
+  background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
+}
+[data-expressive='keep'] .Q0hgme-Bz112c-LgbsSe:active {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+  background-color: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+/* Keep draws its icons as images for its own scheme. When the theme's scheme is the other one, they flip to match. */
+[data-expressive='keep'][data-theme-mode='dark'][data-site-scheme='light'] :is(.Q0hgme-Bz112c-LgbsSe, .VIpgJd-MPu53c),
+[data-expressive='keep'][data-theme-mode='light'][data-site-scheme='dark'] :is(.Q0hgme-Bz112c-LgbsSe, .VIpgJd-MPu53c) {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* The theme button's slot sits in Keep's row of 48px inline-block buttons, on their line. */
+[data-expressive='keep'] .expressive-slot {
+  height: 48px;
+  padding-inline: 4px;
+  vertical-align: top;
+}
+/* The product name beside the logo. */
+[data-expressive='keep'] header a[aria-label] > span:last-child {
+  color: var(--md-sys-color-on-surface-variant) !important;
+}
+
+/* ---------- Sidebar ---------- The app's navigation rail: inset pills on the frame, the indicator growing from the start edge. */
+
+[data-expressive='keep'] .PvRhvb-bN97Pc {
+  background: var(--app-frame) !important;
+  scrollbar-width: thin;
+}
+/* Keep sizes each entry to the sidebar (280, or 48 collapsed); inset, it takes the rest: 256, or the rail's 56. */
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab'] {
+  isolation: isolate;
+  width: auto !important;
+  margin-inline: 12px !important;
+  padding-left: 4px !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: transparent !important;
   color: var(--md-sys-color-on-surface-variant) !important;
   font: 500 14px/20px var(--md-ref-typeface-plain) !important;
   letter-spacing: 0.1px !important;
-  transition: background-color var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']::before,
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']::before {
+  background: var(--md-sys-color-secondary-container);
+  clip-path: inset(0 100% 0 0 round 999px);
+  transition: clip-path var(--md-sys-motion-spatial-default);
+}
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']::after {
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-fast);
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab']:hover {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+  [data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']:hover::after {
+    opacity: 0.08;
   }
 }
-[data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true']) {
-  background: var(--md-sys-color-secondary-container) !important;
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true']) {
   color: var(--md-sys-color-on-secondary-container) !important;
   font-weight: 700 !important;
 }
-[data-expressive='keep'] .PvRhvb .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true']) svg {
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab']:is(.gk6SMd, [aria-selected='true'])::before {
+  clip-path: inset(0 0 0 0 round 999px);
+}
+/* Collapsed, the indicator is the rail's 56x32 pill around the icon. */
+[data-expressive='keep'] .PvRhvb-qAWA2 .PvRhvb-bN97Pc:not(:hover) .PvRhvb-ibnC6b[role='tab']::before,
+[data-expressive='keep'] .PvRhvb-qAWA2 .PvRhvb-bN97Pc:not(:hover) .PvRhvb-ibnC6b[role='tab']::after {
+  inset: 7px 0;
+}
+[data-expressive='keep'] .PvRhvb-ibnC6b[role='tab'] svg {
   color: inherit !important;
   fill: currentColor !important;
 }
+[data-expressive='keep'] .PvRhvb-hSRGPd {
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font: 400 12px/16px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.4px !important;
+}
 
-/* Section headers ("Pinned", "Others"): the app's section headers, sentence case. */
+/* ---------- Section headers ---------- "Pinned", "Others": the app's section headers, sentence case. */
+
 [data-expressive='keep'] .neVct-LS81yb-tJHJj {
   color: var(--md-sys-color-on-surface-variant) !important;
   font: 500 14px/20px var(--md-ref-typeface-plain) !important;
@@ -89,62 +182,283 @@
   text-transform: none !important;
 }
 
-/* Note cards: panes on the frame, no outline, a hover lift. Coloured notes and notes with a picture keep theirs. */
-[data-expressive='keep'] .RfDI4d-bN97Pc .IZ65Hb-TBnied {
-  border-radius: var(--md-sys-shape-corner-large-increased) !important;
-  overflow: hidden;
+/* ---------- Note colours ----------
+ * A card paints with --note-bg / --note-fg / --note-chip. Uncoloured notes are panes; coloured ones get notes.ts's
+ * tones while the choice is "Match theme", and keep Keep's own colours otherwise. Pictures are never painted over.
+ */
+
+[data-expressive='keep'] .zTETae-h1U9Be-hxXJme {
+  --note-bg: var(--app-pane);
+  --note-fg: var(--md-sys-color-on-surface);
+  --note-chip: var(--md-sys-color-surface-container-high);
+}
+[data-expressive='keep'] .zTETae-h1U9Be-hxXJme:not(.h1U9Be-AHe6Kc-sKfxWe),
+[data-expressive='keep'][data-expressive-notes='tonal'] [class*='-h1U9Be-hxXJme']:not(.h1U9Be-AHe6Kc-sKfxWe) {
+  background-color: var(--note-bg, var(--app-pane)) !important;
+}
+/* Dark cards sit a step above the frame, as raised surfaces do in a dark scheme. */
+[data-expressive='keep'][data-theme-mode='dark'] .zTETae-h1U9Be-hxXJme {
+  --note-bg: var(--md-sys-color-surface-container-high);
+  --note-chip: var(--md-sys-color-surface-container-highest);
+}
+/* Text takes the card's colour, so it reads in either scheme whatever Keep's own theme is. A ticked item dims. */
+[data-expressive='keep'] .IZ65Hb-TBnied.zTETae-h1U9Be-hxXJme,
+[data-expressive='keep'][data-expressive-notes='tonal'] .IZ65Hb-TBnied[class*='-h1U9Be-hxXJme'] {
+  color: var(--note-fg) !important;
+}
+[data-expressive='keep'] .IZ65Hb-TBnied.zTETae-h1U9Be-hxXJme :is(.vIzZGf-fmcmS, .rymPhb-ibnC6b-bVEB4e-ij8cu),
+[data-expressive='keep'][data-expressive-notes='tonal'] .IZ65Hb-TBnied[class*='-h1U9Be-hxXJme'] :is(.vIzZGf-fmcmS, .rymPhb-ibnC6b-bVEB4e-ij8cu) {
+  color: inherit !important;
+}
+[data-expressive='keep'] .IZ65Hb-TBnied .bVEB4e-rymPhb-ibnC6b:has([role='checkbox'][aria-checked='true']) .rymPhb-ibnC6b-bVEB4e-ij8cu {
+  color: color-mix(in srgb, var(--note-fg, currentColor) 60%, transparent) !important;
+}
+
+/* ---------- Note cards ---------- */
+
+/* Low specificity on purpose: Keep's selected-note outline still wins over the cleared edge. */
+:where([data-expressive='keep']) .IZ65Hb-TBnied {
+  border-color: transparent;
+}
+[data-expressive='keep'] .IZ65Hb-TBnied {
   transition:
+    background-color var(--md-sys-motion-effects-default),
+    color var(--md-sys-motion-effects-default),
     box-shadow var(--md-sys-motion-effects-fast),
-    border-color var(--md-sys-motion-effects-fast) !important;
+    border-radius var(--md-sys-motion-spatial-fast) !important;
 }
-[data-expressive='keep'] .RfDI4d-bN97Pc .IZ65Hb-TBnied:not(.h1U9Be-xhiy4 > .di8rgd-r4nke > *, .h1U9Be-AHe6Kc-sKfxWe, [style*='background']) {
-  border-color: transparent !important;
-  background: var(--app-pane) !important;
-  color: var(--md-sys-color-on-surface) !important;
+[data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb,
+[data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-TBnied {
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
 }
+/* Hover: the card lifts; the frame is Keep's to move. */
 @media (hover: hover) and (pointer: fine) {
-  [data-expressive='keep'] .RfDI4d-bN97Pc .IZ65Hb-TBnied:hover {
-    box-shadow: var(--md-sys-elevation-1) !important;
+  [data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb:hover .IZ65Hb-TBnied {
+    box-shadow: var(--md-sys-elevation-2) !important;
   }
 }
 [data-expressive='keep'] .IZ65Hb-TBnied img {
   border-radius: 0;
 }
 
-/* The composer: the app's compose colour, a step rounder than the cards. */
-[data-expressive='keep'] .h1U9Be-xhiy4 > .di8rgd-r4nke > .IZ65Hb-TBnied {
-  border-color: transparent !important;
-  border-radius: var(--md-sys-shape-corner-extra-large) !important;
-  background: var(--app-compose) !important;
-  color: var(--on-app-compose) !important;
-  box-shadow: var(--md-sys-elevation-1) !important;
-  transition: box-shadow var(--md-sys-motion-effects-default) !important;
-}
-[data-expressive='keep'] .h1U9Be-xhiy4 > .di8rgd-r4nke > .IZ65Hb-TBnied > .IZ65Hb-s2gQvd {
-  background: transparent !important;
-  border-radius: inherit !important;
-}
-[data-expressive='keep'] .h1U9Be-xhiy4 > .di8rgd-r4nke > .IZ65Hb-TBnied :is(.fmcmS-LwH6nd, [contenteditable]) {
-  color: var(--on-app-compose) !important;
+/* Note text in the app's face. Keep writes its own font inline on every run of text; the size stays Keep's. */
+[data-expressive='keep'] .IZ65Hb-TBnied .vIzZGf-fmcmS {
+  font-family: var(--md-ref-typeface-plain) !important;
 }
 
-/* Note titles in the brand face, like the app's titles. */
-[data-expressive='keep'] .IZ65Hb-TBnied .fmcmS-LwH6nd {
+/* Titles in the brand face, like the app's titles. */
+[data-expressive='keep'] .IZ65Hb-r4nke-haAclf [role='textbox'] {
   font-family: var(--md-ref-typeface-brand) !important;
   font-weight: 500 !important;
 }
 
-/* An open note: an extra-large dialog. */
-[data-expressive='keep'] [role='dialog'] .IZ65Hb-TBnied {
-  border-radius: var(--md-sys-shape-corner-extra-large) !important;
-  box-shadow: var(--md-sys-elevation-3) !important;
+/* Chips: Material assist chips, 8 round, filled with the card's chip tone, 12 in from the card's edge so their
+   corners nest inside its 20 (outer radius = inner radius + inset). */
+[data-expressive='keep'] .IZ65Hb-TBnied .IZ65Hb-jfdpUb {
+  padding: 0 12px 4px !important;
 }
-[data-expressive='keep'] [role='dialog'] .IZ65Hb-TBnied:not(.h1U9Be-AHe6Kc-sKfxWe, [style*='background']) {
-  border-color: transparent !important;
-  background: var(--md-sys-color-surface-container-high) !important;
+[data-expressive='keep'] .IZ65Hb-TBnied .Q0hgme-XPtOyb {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+  background: var(--note-chip, color-mix(in srgb, currentColor 8%, transparent)) !important;
+  box-shadow: none !important;
+}
+[data-expressive='keep'] .IZ65Hb-TBnied .IZ65Hb-jfdpUb-fmcmS {
+  color: color-mix(in srgb, var(--note-fg, currentColor) 72%, transparent) !important;
+  font: 400 12px/16px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.4px !important;
+}
+[data-expressive='keep'] .IZ65Hb-TBnied .XPtOyb-fmcmS {
+  color: inherit !important;
+  font: 500 12px/16px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.5px !important;
 }
 
-/* Note and editor toolbars: round state layers. */
-[data-expressive='keep'] .IZ65Hb-TBnied [role='toolbar'] :is([role='button'], [role='checkbox'], button) {
+/* ---------- Composer ---------- The app's compose colour, one shadow on the frame, pill-shaped until it opens. */
+
+[data-expressive='keep'] .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb {
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  box-shadow: var(--md-sys-elevation-1) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb:hover {
+    box-shadow: var(--md-sys-elevation-2) !important;
+  }
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb:focus-within {
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-TBnied.zTETae-h1U9Be-hxXJme {
+  --note-bg: var(--app-compose);
+  --note-fg: var(--on-app-compose);
+  --note-chip: color-mix(in srgb, var(--on-app-compose) 12%, transparent);
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-TBnied {
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  box-shadow: none !important;
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-s2gQvd {
+  border-radius: inherit !important;
+  background: transparent !important;
+}
+[data-expressive='keep'] .IZ65Hb-TBnied .fmcmS-LwH6nd {
+  color: color-mix(in srgb, var(--note-fg, currentColor) 72%, transparent) !important;
+  font-family: var(--md-ref-typeface-brand) !important;
+  font-weight: 500 !important;
+}
+
+/* ---------- The open note ---------- An extra-large dialog on the scrim, uncoloured notes on the high container. */
+
+[data-expressive='keep'] .XKSfm-L9AdLc-AHe6Kc {
+  background-color: var(--md-sys-color-scrim) !important;
+}
+[data-expressive='keep'] .XKSfm-L9AdLc .IZ65Hb-n0tgWb {
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  background: transparent !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+[data-expressive='keep'] .XKSfm-L9AdLc .IZ65Hb-TBnied {
+  border-color: transparent !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+}
+/* Its bottom bar sits 8 up from the edge, so Close clears the 28 corner. */
+[data-expressive='keep'] :is(.XKSfm-L9AdLc, .h1U9Be-xhiy4) .IZ65Hb-nK2kYb {
+  margin: 4px 0 8px !important;
+}
+/* Keep lifts the toolbar with a hard grey shadow while the note scrolls under it; a soft one in the scrim colour. */
+[data-expressive='keep'] .IZ65Hb-nK2kYb.vUSp5d {
+  box-shadow: 0 -4px 8px -4px color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent) !important;
+}
+[data-expressive='keep'] .XKSfm-L9AdLc .zTETae-h1U9Be-hxXJme {
+  --note-bg: var(--md-sys-color-surface-container-high);
+  --note-chip: var(--md-sys-color-surface-container-highest);
+}
+
+/* ---------- Buttons ---------- Keep's text buttons as the app's: full pills, label type, squaring off a step when pressed.
+   Close is tonal, in the note's own chip tone. */
+
+[data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe {
   border-radius: var(--md-sys-shape-corner-full) !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+  text-transform: none !important;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe:active {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+}
+[data-expressive='keep'] .IZ65Hb-iib5kc {
+  margin-right: 12px !important;
+  background: var(--note-chip, var(--md-sys-color-secondary-container)) !important;
+  color: var(--note-fg, var(--md-sys-color-on-secondary-container)) !important;
+}
+[data-expressive='keep'] .IZ65Hb-iib5kc.VIpgJd-LgbsSe-ZmdkE {
+  background: color-mix(in srgb, var(--note-fg, var(--md-sys-color-on-secondary-container)) 8%, var(--note-chip, var(--md-sys-color-secondary-container))) !important;
+}
+
+/* ---------- Menus ---------- Keep's own menus as the app's: one rounded section, 44px items rounded inside a 4px inset. */
+
+[data-expressive='keep'] .VIpgJd-xl07Ob[role='menu'] {
+  padding: 4px 0 !important;
+}
+[data-expressive='keep'] .VIpgJd-xl07Ob .VIpgJd-j7LFlb {
+  margin: 0 4px !important;
+  padding: 12px !important;
+  border: none !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.25px !important;
+}
+/* Corners by position, as the app's menus: 12 at the menu's ends, 4 between. */
+[data-expressive='keep'] .VIpgJd-xl07Ob .VIpgJd-j7LFlb:first-child {
+  border-top-left-radius: var(--md-sys-shape-corner-medium) !important;
+  border-top-right-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive='keep'] .VIpgJd-xl07Ob .VIpgJd-j7LFlb:last-child {
+  border-bottom-left-radius: var(--md-sys-shape-corner-medium) !important;
+  border-bottom-right-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive='keep'] .VIpgJd-xl07Ob .VIpgJd-j7LFlb-bN97Pc {
+  align-items: center;
+  color: inherit !important;
+}
+[data-expressive='keep'] .VIpgJd-xl07Ob .VIpgJd-j7LFlb-ZmdkE {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+/* The reminder popup holds its menu and the date and time pickers; it takes the menu surface, the menu inside goes flat. */
+[data-expressive='keep'] .zyxPWd-L9AdLc {
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--app-menu-bg) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+[data-expressive='keep'] .zyxPWd-L9AdLc .VIpgJd-xl07Ob[role='menu'] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Background options ----------
+ * One menu surface holding both rows (Google's listbox style would make each row its own card). Swatches are circles:
+ * colours in the note's tones, the chosen one ringed in primary under Keep's check badge, also in primary.
+ */
+
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe {
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--app-menu-bg) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] {
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] [role='option'] {
+  border-radius: 50% !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  transition: border-color var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] [role='option'].Q0hgme-hxXJme-LgbsSe {
+  background-color: var(--note-bg, transparent) !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] .AHe6Kc-LgbsSe-sKfxWe {
+  background: transparent !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] :is(.zTETae-h1U9Be-hxXJme, .pgJRAf-dfq7Bc-LgbsSe-zTETae) {
+  border-color: var(--md-sys-color-outline-variant) !important;
+}
+[data-expressive='keep'][data-expressive-notes='tonal'] .nEeMgc-V68bde-sKfxWe [role='listbox'] .Q0hgme-hxXJme-LgbsSe:not(.zTETae-h1U9Be-hxXJme) {
+  border-color: var(--note-bg) !important;
+}
+/* Keep draws each colour again as a circle inside its swatch; matched, the swatch is the colour. */
+[data-expressive='keep'][data-expressive-notes='tonal'] .nEeMgc-V68bde-sKfxWe .Q0hgme-hxXJme-LgbsSe:not(.zTETae-h1U9Be-hxXJme) > svg:last-child {
+  visibility: hidden;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] [role='option'].VIpgJd-LgbsSe-ZmdkE {
+  border-color: var(--md-sys-color-on-surface-variant) !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='listbox'] [role='option'][aria-selected='true'],
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='option'][aria-selected='true'] .AHe6Kc-LgbsSe-VtOx3e {
+  border-color: var(--md-sys-color-primary) !important;
+}
+[data-expressive='keep'] .nEeMgc-V68bde-sKfxWe [role='option'][aria-selected='true'] svg:first-of-type {
+  background: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+  fill: currentColor;
+}
+
+/* ---------- Tooltips ---------- Keep reveals its tooltip with a growing circle; the circle takes the tooltip colour. */
+
+[data-expressive='keep'] .IZ65Hb-hSRGPd-V68bde {
+  background: var(--md-sys-color-inverse-surface) !important;
+  color: var(--md-sys-color-inverse-on-surface) !important;
+  border-radius: var(--md-sys-shape-corner-small) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+}
+[data-expressive='keep'] .IZ65Hb-hSRGPd-V68bde :is(a, label) {
+  color: inherit !important;
+}
+
+[data-expressive='keep'] .Q0hgme-suEOdc .suEOdc-AHe6Kc {
+  background: var(--md-sys-color-inverse-surface) !important;
 }

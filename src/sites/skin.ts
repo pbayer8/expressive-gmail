@@ -1,25 +1,52 @@
 import fontsCss from '../app/theme/fonts.css?inline';
 import sysCss from '../app/theme/sys.css?inline';
 import rolesCss from '../app/theme/roles.css?inline';
-import { resolveDark, SETTINGS_KEY, themeChoice, themeVars, type ThemeChoice } from '../app/theme/scheme';
+import { loadSettings, useSettingsStore } from '../app/state/settings';
+import { crossfadeTheme } from '../app/theme/crossfade';
+import { resolveDark, themeChoice, themeVars, type ThemeChoice } from '../app/theme/scheme';
 import componentsCss from './components.css?inline';
+import { loadSitePrefs, prefsFor, useSitePrefs, type SiteOption } from './prefs';
 
 /**
- * A Google site restyled in place. The skin keeps the site's own app and data and changes only how it looks,
- * with the tokens, surface roles and theme (Settings > Appearance) the Gmail app uses.
+ * A Google site restyled in place. The skin keeps the site's own app and data and changes how it looks, with the
+ * tokens, surface roles, components and theme (Settings > Appearance) the Gmail app uses.
  */
 export interface SiteSkin {
   /** Exact hostname. */
   host: string;
   /** Written to `html[data-expressive]`, so a skin's CSS can scope to it. */
   name: string;
+  /** The site's name as people know it, for the sheet. */
+  title: string;
   css: string;
   /** Elements whose own background shows the site's scheme, tried before body and html. */
   schemeProbes?: string[];
+  /** The site's own choices in the theme sheet. */
+  options?: SiteOption[];
+  /** Where the theme button goes in the site's top bar: before the first element matching `before`. */
+  button?: { before: string };
+  /** CSS that follows the theme or the site's choices, such as colours worked out from the scheme. Written with the colour roles. */
+  themeCss?: (state: SiteState, vars: Record<string, string>) => string;
+  /** Behaviour CSS can't do alone. Returns its cleanup. */
+  enhance?: (ctx: SiteContext) => () => void;
+}
+
+export interface SiteState {
+  theme: ThemeChoice;
+  dark: boolean;
+  prefs: Record<string, string>;
+}
+
+export interface SiteContext {
+  state: () => SiteState;
+  /** Called after the theme, scheme or a site choice changes. Returns the unsubscribe. */
+  onChange: (fn: (state: SiteState) => void) => () => void;
 }
 
 /** The last theme, in the site's own storage, so the first paint doesn't wait for extension storage. */
 const CACHE_KEY = 'expressive-gmail:theme';
+/** The skin's own <style> elements, in order. */
+export const SKIN_STYLE_IDS = ['expressive-tokens', 'expressive-colors', 'expressive-skin'];
 const ATTR = 'data-expressive';
 
 /** Fonts are extension files; the CSS names them from the extension root, quoted or not once minified. */
@@ -61,14 +88,17 @@ function writeCache(theme: ThemeChoice) {
   }
 }
 
-function styleElement(id: string, css: string): HTMLStyleElement {
+export function styleElement(id: string, css: string): HTMLStyleElement {
   const el = document.createElement('style');
   el.id = id;
   el.textContent = css;
   return el;
 }
 
-/** Installs the skin and keeps it in step with the theme. Returns the cleanup. */
+const sameTheme = (a: ThemeChoice, b: ThemeChoice) =>
+  a.themeMode === b.themeMode && a.themeSource === b.themeSource && a.seed === b.seed && a.variant === b.variant && a.contrast === b.contrast;
+
+/** Installs the skin and keeps it in step with the theme and the site's choices. Returns the cleanup. */
 export function startSkin(site: SiteSkin, fontBase: string): () => void {
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
@@ -76,8 +106,10 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
   const colors = styleElement('expressive-colors', '');
   const skin = styleElement('expressive-skin', [componentsCss, site.css].join('\n'));
   const ours = [tokens, colors, skin];
-  let theme = readCache() ?? themeChoice(undefined);
+  const options = site.options ?? [];
+  let state: SiteState = { theme: readCache() ?? themeChoice(undefined), dark: false, prefs: prefsFor(options, undefined) };
   let applied = '';
+  const listeners = new Set<(s: SiteState) => void>();
 
   // Sites rebuild <head>; the skin goes last in the document so it follows the site's sheets.
   const mount = () => {
@@ -102,14 +134,23 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
   };
 
   // "System" follows the site, so the skin matches whatever the site draws itself (its own icons and pictures).
+  // The site's own scheme also goes on `html[data-site-scheme]`, so a sheet can adapt what the site drew for it.
   const apply = () => {
-    const dark = resolveDark(theme.themeMode, (theme.themeMode === 'system' && document.body ? siteDark() : null) ?? system.matches);
-    const key = `${JSON.stringify(theme)}|${dark}`;
+    const { theme } = state;
+    const own = document.body ? siteDark() : null;
+    const dark = resolveDark(theme.themeMode, own ?? system.matches);
+    const key = `${JSON.stringify(theme)}|${dark}|${own}|${JSON.stringify(state.prefs)}`;
     if (key === applied) return;
     applied = key;
-    colors.textContent = varsCss(themeVars(theme, dark));
+    state = { ...state, dark };
+    if (own === null) delete root.dataset.siteScheme;
+    else root.dataset.siteScheme = own ? 'dark' : 'light';
+    const vars = themeVars(theme, dark);
+    colors.textContent = varsCss(vars) + (site.themeCss?.(state, vars) ?? '');
     root.dataset.themeMode = dark ? 'dark' : 'light';
     root.dataset.themeSource = theme.themeSource;
+    for (const o of options) root.setAttribute(`${ATTR}-${o.key}`, state.prefs[o.key]!);
+    listeners.forEach((fn) => fn(state));
   };
 
   root.setAttribute(ATTR, site.name);
@@ -117,11 +158,14 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
   apply();
 
   let queued = false;
+  let stopped = false;
   const schedule = () => {
-    if (queued) return;
+    if (queued || stopped) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      // A frame queued before the cleanup must not put the skin back.
+      if (stopped) return;
       mount();
       apply();
     });
@@ -134,35 +178,59 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
     if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
   };
   watch();
+  const cleanups: (() => void)[] = [];
   const onReady = () => {
     watch();
     schedule();
+    const ctx: SiteContext = {
+      state: () => state,
+      onChange: (fn) => {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      },
+    };
+    if (site.enhance) cleanups.push(site.enhance(ctx));
+    if (site.button)
+      void import('./ui/mount').then(({ mountSiteUi }) => {
+        if (!stopped) cleanups.push(mountSiteUi(site));
+      });
   };
-  document.addEventListener('DOMContentLoaded', onReady, { once: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady, { once: true });
+  else onReady();
   system.addEventListener('change', schedule);
 
-  const onSettings = (stored: unknown) => {
-    theme = themeChoice(stored);
+  // The theme is the Gmail app's own settings store, so a change here or in Gmail shows in both, live.
+  // A change made in this tab already renders under its cross-fade; one from another tab starts its own.
+  const unsubTheme = useSettingsStore.subscribe((s) => {
+    const theme = themeChoice(s.settings);
+    if (sameTheme(theme, state.theme)) return;
+    state = { ...state, theme };
     writeCache(theme);
+    crossfadeTheme(apply);
+  });
+  void loadSettings();
+  loadSitePrefs();
+  const unsubPrefs = useSitePrefs.subscribe((s) => {
+    const prefs = prefsFor(options, s.all[site.name]);
+    if (JSON.stringify(prefs) === JSON.stringify(state.prefs)) return;
+    state = { ...state, prefs };
     apply();
-  };
-  void browser.storage.local
-    .get(SETTINGS_KEY)
-    .then((got) => onSettings(got[SETTINGS_KEY]))
-    .catch(() => undefined);
-  const onChanged = (changes: Record<string, { newValue?: unknown }>, area: string) => {
-    if (area === 'local' && SETTINGS_KEY in changes) onSettings(changes[SETTINGS_KEY]!.newValue);
-  };
-  browser.storage.onChanged.addListener(onChanged);
+  });
 
   return () => {
+    stopped = true;
     observer.disconnect();
+    unsubTheme();
+    unsubPrefs();
+    cleanups.forEach((fn) => fn());
+    listeners.clear();
     document.removeEventListener('DOMContentLoaded', onReady);
     system.removeEventListener('change', schedule);
-    browser.storage.onChanged.removeListener(onChanged);
     for (const el of ours) el.remove();
     root.removeAttribute(ATTR);
+    for (const o of options) root.removeAttribute(`${ATTR}-${o.key}`);
     delete root.dataset.themeMode;
     delete root.dataset.themeSource;
+    delete root.dataset.siteScheme;
   };
 }

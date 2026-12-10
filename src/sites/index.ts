@@ -1,10 +1,10 @@
 import type { SkinHost } from './hosts';
 import type { SiteSkin } from './skin';
-import keepCss from './keep/keep.css?inline';
+import { keep } from './keep';
 
 /** One skin per host in hosts.ts; typecheck fails until each has one. */
 const SKINS: Record<SkinHost, Omit<SiteSkin, 'host'>> = {
-  'keep.google.com': { name: 'keep', css: keepCss },
+  'keep.google.com': keep,
 };
 
 export function siteFor(host: string): SiteSkin | undefined {

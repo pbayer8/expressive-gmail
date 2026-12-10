@@ -1,0 +1,48 @@
+/* The app's components on another site. This sheet loads before the app's, at one class of specificity: enough to
+   keep the site's own element rules (button, p, h3) out, while the app's component rules still win. */
+:where(#expressive-ui, .expressive-slot, [data-expressive] .side-sheet, [data-expressive] .m3-tooltip) {
+  font: 400 14px/20px var(--md-ref-typeface-plain);
+  letter-spacing: 0.25px;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+:where([data-expressive]) .side-sheet {
+  color: var(--md-sys-color-on-surface);
+}
+:where([data-expressive]) :is(.side-sheet, .expressive-slot) :where(button, input) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+:where([data-expressive]) .side-sheet :where(h3, p) {
+  margin: 0;
+}
+:where([data-expressive]) :is(.side-sheet, .side-sheet *, .expressive-slot *) {
+  box-sizing: border-box;
+}
+.expressive-slot {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+[data-expressive] .expressive-button {
+  color: var(--md-sys-color-on-surface-variant);
+}
+[data-expressive] .site-sheet__note {
+  color: var(--md-sys-color-on-surface-variant);
+}
+[data-expressive] .site-sheet__subtitle {
+  margin-top: 16px;
+}
+
+/* The app's layers (dialogs 801, menus 900, tooltips 1000) lifted over the site's own: Keep stacks its bar near 1000
+   and its open note, menus and tooltips up to 6000. */
+[data-expressive] :is(.m3-scrim, .side-sheet, .m3-dialog) {
+  z-index: 7000;
+}
+[data-expressive] .m3-menu-positioner {
+  z-index: 7100;
+}
+[data-expressive] .m3-tooltip-positioner {
+  z-index: 7200;
+}
