@@ -9,6 +9,7 @@ import { cornerFrames } from '../../src/sites/keep/zoom';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
 import { isControlName } from '../../src/sites/capture';
+import { siteEnabledKey, whileSiteEnabled } from '../../src/sites/enabled';
 import { PROBE_ATTR, SKIN_STYLE_IDS, colorIsDark, gm3Css, skinFontsCss, startSkin, varsCss } from '../../src/sites/skin';
 
 // Not vi.stubGlobal: unstubbing all globals would also remove the fake `browser` WXT installs.
@@ -247,5 +248,40 @@ describe('Keep note zoom', () => {
   it('leaves a move with no zoom alone', () => {
     expect(cornerFrames([{ offset: 0, scale: [1, 1] }, { offset: 1, scale: [1, 1] }], 20, 28)).toBeNull();
     expect(cornerFrames([{ offset: 0, scale: [0, 0] }, { offset: 1, scale: [1, 1] }], 20, 28)).toBeNull();
+  });
+});
+
+describe('switching a skin off and on', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+    localStorage.clear();
+  });
+
+  it('runs the skin while it is on, follows the popup live, and stops on cleanup', async () => {
+    const stop = vi.fn();
+    const start = vi.fn(() => stop);
+    const cleanup = whileSiteEnabled('calendar', start);
+    // On by default, at once, before storage answers.
+    expect(start).toHaveBeenCalledTimes(1);
+    await browser.storage.local.set({ [siteEnabledKey('calendar')]: false });
+    await vi.waitFor(() => expect(stop).toHaveBeenCalledTimes(1));
+    await browser.storage.local.set({ [siteEnabledKey('calendar')]: true });
+    await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(2));
+    // Another site's switch is not this one's.
+    await browser.storage.local.set({ [siteEnabledKey('keep')]: false });
+    cleanup();
+    expect(stop).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts a switched-off site off, with no flash before storage answers', async () => {
+    await browser.storage.local.set({ [siteEnabledKey('keep')]: false });
+    const first = whileSiteEnabled('keep', () => () => undefined);
+    await vi.waitFor(() => expect(localStorage.getItem('expressive.enabled')).toBe('0'));
+    first();
+    const start = vi.fn(() => () => undefined);
+    const cleanup = whileSiteEnabled('keep', start);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(start).not.toHaveBeenCalled();
+    cleanup();
   });
 });

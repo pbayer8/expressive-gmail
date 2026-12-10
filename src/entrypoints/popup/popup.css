@@ -20,17 +20,10 @@ body {
   margin: 0;
   font-variation-settings: 'ROND' 100;
 }
-.popup__sub {
-  margin: 2px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-}
-.popup__sub[data-loading] {
-  visibility: hidden;
-}
-/* Holds the switch's place until the saved choice is read. */
-.popup__switch-slot {
-  width: 52px;
-  height: 32px;
+/* Holds a checkbox's place until the saved choice is read. */
+.popup__control-slot {
+  width: 40px;
+  height: 40px;
 }
 .popup__confirm {
   display: flex;
@@ -56,14 +49,42 @@ body {
   gap: 8px;
 }
 
+/* An M3 Expressive segmented list, as Settings' rows: tonal cards 2px apart, 16px corners outside the run and 4px
+   between. */
+.popup__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .popup__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-radius: 16px;
+  gap: 16px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
   background: var(--md-sys-color-surface-container-lowest);
   cursor: pointer;
+}
+.popup__row:first-child {
+  border-top-left-radius: var(--md-sys-shape-corner-large);
+  border-top-right-radius: var(--md-sys-shape-corner-large);
+}
+.popup__row:last-child {
+  border-bottom-left-radius: var(--md-sys-shape-corner-large);
+  border-bottom-right-radius: var(--md-sys-shape-corner-large);
+}
+.popup__row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.popup__desc {
+  color: var(--md-sys-color-on-surface-variant);
+}
+.popup__desc[data-loading] {
+  visibility: hidden;
 }
 .brand-mark {
   position: relative;

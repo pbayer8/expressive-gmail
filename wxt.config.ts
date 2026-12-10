@@ -40,10 +40,10 @@ export default defineConfig({
 	},
 	modules: ["@wxt-dev/module-react"],
 	manifest: ({ browser, mode }) => ({
-		name: "Expressive Gmail",
-		short_name: "Expressive Gmail",
+		name: "Expressive Google",
+		short_name: "Expressive Google",
 		description:
-			"Gmail rebuilt in Material 3 Expressive, with some extra features.",
+			"Gmail rebuilt in Material 3 Expressive, with some extra features, and Calendar and Keep restyled to match.",
 		// No 'tabs': host permissions already let tabs.query match mail.google.com, and 'tabs' would add
 		// a "Read your browsing history" install warning. Safari keeps it for its URL filter.
 		permissions: [
@@ -88,7 +88,7 @@ export default defineConfig({
 			// The site skins' fonts (src/sites/).
 			{ resources: ["fonts/*"], matches: SKIN_MATCHES },
 		],
-		action: { default_title: "Expressive Gmail" },
+		action: { default_title: "Expressive Google" },
 		// The browsers' defaults, pinned, plus no <base> or form targets: the backstop behind every
 		// place mail HTML becomes DOM. WXT's dev server needs its own.
 		...(mode === "production"

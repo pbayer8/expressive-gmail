@@ -17,6 +17,9 @@ import {
  * page on mail.google.com, so this script owns them and relays them to the frame.
  */
 
+/** The installed app's name. It is the Gmail app, so the extension's own name (Expressive Google) doesn't rename it. */
+const APP_NAME = 'Expressive Gmail';
+
 interface BeforeInstallPrompt extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -145,13 +148,13 @@ export function startAppHost(outer: AbortSignal, options: { manifest: boolean })
   const writeManifest = () => {
     manifestTimer = undefined;
     if (!icons || !color || signal.aborted) return;
-    const ext = browser.runtime.getManifest();
     manifest.href = manifestDataUrl(
       appManifest({
         origin: location.origin,
         index: Number(/^\/mail\/u\/(\d{1,2})\//.exec(location.pathname)?.[1] ?? 0),
-        name: ext.name,
-        shortName: ext.short_name ?? ext.name,
+        // The installed app is Gmail's, whatever the extension is called.
+        name: APP_NAME,
+        shortName: APP_NAME,
         background: color,
         icons,
       }),

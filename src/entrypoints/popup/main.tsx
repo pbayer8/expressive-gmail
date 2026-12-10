@@ -4,10 +4,11 @@ import '../../app/theme/tokens.css';
 import '../../app/ui/ui.css';
 import './popup.css';
 import { Button } from '../../app/ui/Button';
-import { Switch } from '../../app/ui/Switch';
+import { Checkbox } from '../../app/ui/Checkbox';
 import { BrandMark } from '../../app/features/shell/BrandMark';
 import { GOOGLE_DARK, GOOGLE_LIGHT } from '../../app/theme/google-palette';
 import { switchableTabs, type SwitchableTab } from '../../shared/gmail-tabs';
+import { siteEnabledKey } from '../../sites/enabled';
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function applyScheme() {
@@ -25,14 +26,38 @@ const SOURCES: Record<string, string> = {
   demo: import.meta.env.DEV ? 'Showing the demo mailbox' : 'Using your Gmail session',
 };
 
+/** Calendar and Keep are restyled in place and switch live; see src/sites/. */
+const SITES = [
+  { name: 'calendar', title: 'Calendar' },
+  { name: 'keep', title: 'Keep' },
+] as const;
+type SiteName = (typeof SITES)[number]['name'];
+
+/** One product: its checkbox and what's showing. The box holds its place until the saved choice is read. */
+function Row({ title, on, desc, onChange }: { title: string; on: boolean | null; desc: string; onChange: (on: boolean) => void }) {
+  return (
+    <label className="popup__row">
+      <span className="popup__row-text">
+        <span className="md-body-large">New {title}</span>
+        <span className="md-body-medium popup__desc" data-loading={on === null || undefined}>
+          {desc}
+        </span>
+      </span>
+      {on === null ? <span className="popup__control-slot" /> : <Checkbox checked={on} onCheckedChange={(v) => onChange(v)} label={`New ${title}`} />}
+    </label>
+  );
+}
+
 function Popup() {
-  // Unknown until storage answers, so the switch never shows one state and then animates to the other.
+  // Unknown until storage answers, so a box never shows one state and then animates to the other.
   const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [sites, setSites] = useState<Record<SiteName, boolean> | null>(null);
   const [source, setSource] = useState('session');
   const [waiting, setWaiting] = useState<SwitchableTab[]>([]);
   useEffect(() => {
-    void browser.storage.local.get(['bg.enabled', 'bg.settings.v1']).then((s) => {
+    void browser.storage.local.get(['bg.enabled', 'bg.settings.v1', ...SITES.map((site) => siteEnabledKey(site.name))]).then((s) => {
       setEnabled(s['bg.enabled'] !== false);
+      setSites(Object.fromEntries(SITES.map((site) => [site.name, s[siteEnabledKey(site.name)] !== false])) as Record<SiteName, boolean>);
       const saved = (s['bg.settings.v1'] as { backend?: string } | undefined)?.backend;
       setSource(saved && saved in SOURCES ? saved : 'session');
     });
@@ -46,21 +71,29 @@ function Popup() {
     await reload(tabs.filter((t) => !t.unsent));
     setWaiting(tabs.filter((t) => t.unsent));
   };
+  // Open Calendar and Keep tabs follow the stored choice live, with no reload.
+  const toggleSite = (name: SiteName, on: boolean) => {
+    setSites((all) => all && { ...all, [name]: on });
+    void browser.storage.local.set({ [siteEnabledKey(name)]: on });
+  };
   return (
     <main className="popup">
       <header className="popup__head">
         <BrandMark size={40} />
-        <div>
-          <h1 className="md-title-large">Expressive Gmail</h1>
-          <p className="md-body-medium popup__sub" data-loading={enabled === null || undefined}>
-            {enabled === false ? 'Classic Gmail is showing' : SOURCES[source]}
-          </p>
-        </div>
+        <h1 className="md-title-large">Expressive Google</h1>
       </header>
-      <label className="popup__row">
-        <span className="md-body-large">Use the new Gmail</span>
-        {enabled === null ? <span className="popup__switch-slot" /> : <Switch checked={enabled} onCheckedChange={(v) => void toggle(v)} label="Use the new Gmail" />}
-      </label>
+      <section className="popup__list" aria-label="Apps">
+        <Row title="Gmail" on={enabled} desc={enabled === false ? 'Classic Gmail is showing' : SOURCES[source]!} onChange={(v) => void toggle(v)} />
+        {SITES.map(({ name, title }) => (
+          <Row
+            key={name}
+            title={title}
+            on={sites && sites[name]}
+            desc={sites?.[name] === false ? `Classic ${title} is showing` : 'Restyled in your theme'}
+            onChange={(v) => toggleSite(name, v)}
+          />
+        ))}
+      </section>
       {waiting.length > 0 && (
         <section className="popup__confirm" role="alertdialog" aria-labelledby="popup-confirm">
           <p id="popup-confirm" className="md-body-medium">

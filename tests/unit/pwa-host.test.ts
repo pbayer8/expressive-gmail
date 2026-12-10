@@ -106,7 +106,8 @@ describe('the app host', () => {
   });
 
   it('colors the title bar and writes its manifest in place of Gmail’s', async () => {
-    vi.spyOn(browser.runtime, 'getManifest').mockReturnValue({ name: 'Expressive Gmail', short_name: 'Expressive Gmail', version: '1', manifest_version: 3 });
+    // The extension's name isn't the app's.
+    vi.spyOn(browser.runtime, 'getManifest').mockReturnValue({ name: 'Expressive Google', short_name: 'Expressive Google', version: '1', manifest_version: 3 });
     // jsdom's Blob, which its FileReader reads (Node's Response makes Node's).
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => ({ blob: async () => new Blob(['png'], { type: 'image/png' }) }) as Response);
     const gmails = document.createElement('link');
@@ -119,7 +120,7 @@ describe('the app host', () => {
     await vi.waitFor(() => expect([...document.querySelectorAll<HTMLLinkElement>('link[rel="manifest"]')].map((l) => l.href.slice(0, 5))).toEqual(['data:']));
     const href = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!.href;
     const manifest = JSON.parse(decodeURIComponent(href.slice(href.indexOf(',') + 1)));
-    expect(manifest).toMatchObject({ name: 'Expressive Gmail', theme_color: '#f0f4f9', start_url: `${location.origin}/mail/u/0/#inbox` });
+    expect(manifest).toMatchObject({ name: 'Expressive Gmail', short_name: 'Expressive Gmail', theme_color: '#f0f4f9', start_url: `${location.origin}/mail/u/0/#inbox` });
     expect(manifest.icons.map((i: { src: string }) => i.src.slice(0, 15))).toEqual(['data:image/png;', 'data:image/png;', 'data:image/png;']);
     // Stopped (switched to classic Gmail): Gmail's own manifest is back, and the URL stays where the app left it.
     history.replaceState(null, '', '/mail/u/0/#starred');
