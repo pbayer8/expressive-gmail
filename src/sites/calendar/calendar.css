@@ -1,102 +1,244 @@
 /*
- * Google Calendar in the Gmail app's look. Most colour arrives through Google's own GM3 tokens, which skin.ts sets
- * from the theme (gm3Css); this sheet takes what Calendar paints itself: the frame, today, events and Create, in the
- * app's shapes and type. Event colours stay Calendar's.
+ * Google Calendar in the Gmail app's look. Calendar is built on Google's GM3 components, which read the theme from
+ * --gm3-sys-color-* (skin.ts writes them). Calendar paints its frame in surface-container-low and its panes in
+ * surface, and many parts read those two tokens (the drawer's week-number gaps, the editor page, the time gutter, the
+ * scroll fades, the ring between overlapping events), so this sheet remaps them where Calendar reads them rather than
+ * painting over each part. Event colours stay Calendar's.
  *
  * Calendar's renamed classes, each named once here:
- *   body.DO879e / body.iCgy6c           the calendar / settings and other full pages (.CcsDpe dark, .PC2yOb device)
- *   .pbeTDb[role=grid]                  the day, week and month grids
- *   .nUt0vb / .F262Ye                   a date in a day header / today's
- *   header .nUt0vb .x5FT4e              the date range in the top bar
- *   .AeBiU-LgbsSe                       GM3 outlined buttons; .UZLCCd "Today" in the top bar
- *   .t9Sj3d-BIzmGd                      GM3 FAB ("Create")
- *   [data-eventid] / [data-eventchip]   timed events / all-day events and month chips
+ *   body.DO879e                         the app (.CcsDpe dark, .PC2yOb device default); data-viewfamily on body
+ *   .tEhMVd                             everything Calendar draws, on its frame
+ *   .pbeTDb / .OCQPo / .RAaXne /        the week, day, month, year and schedule panes
+ *     .Wl4EPb / .d3Ig7c
+ *   .dwlvNd > button.nUt0vb.gPr58d      Create, in its raised holder
+ *   .AeBiU-LgbsSe.UZLCCd / .I2n60c      "Today" and the view switcher (GM3 outlined buttons)
+ *   .UyW9db / .NHNHRd                   the date range title and the badge beside it
+ *   button.nUt0vb.dg8yV                 the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
+ *   .qXIcZc .J09ahd                     Search for people, a GM3 filled field (.Fgl6fe-fmcmS-yrriRe) in a box
+ *   .qZvm2d-ibnC6b / .apkh1c            the drawer's calendar and booking page rows
+ *   .GTG3wb                             a timed event; its ::before is the shadow Calendar shows when it's open
+ *                                       (.KKjvXb) or keyboard-focused (body.GrxScd), its ::after a 1px edge
+ *   .wbilU                              the copy of an event being dragged
+ *   .FLFkR .KF4T6b / .w48V4c            month view chips and day numbers
+ *   .ryakYc                             a schedule row
+ *   .ecHOgf > .kma42e                   the event popup: corners and shadow outside, colour inside
+ *   .CfZaMd / .zN2gqd                   the event editor's main card and its title field; .rHGeGc-TkwUic a select,
+ *                                       .Gxz3Gc-LgbsSe.jMGPRc the colour button, .DyOaYd the description
+ *   .Kk7lMc-DWWcKd-OomVLb-haAclf        the add-on rail on the right
+ *   .RM9ulf > .R8qYlc                   the label on a colour swatch
  */
 
-/* ---------- Frame ---------- The frame colour comes from components.css. */
+/* ---------- Frame and panes ---------- */
 
 [data-expressive='calendar'] body {
   font-family: var(--md-ref-typeface-plain) !important;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
 }
-
-/* ---------- Top bar ---------- On the frame with no edge or shadow, as the app's top bar. */
-
-[data-expressive='calendar'] header {
-  background: var(--app-frame) !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
+[data-expressive='calendar'] .tEhMVd {
+  --gm3-sys-color-surface-container-low: var(--app-frame) !important;
 }
-[data-expressive='calendar'] header .nUt0vb .x5FT4e {
-  color: var(--md-sys-color-on-surface) !important;
-  font: 400 22px/28px var(--md-ref-typeface-brand) !important;
-}
-/* "Today": a tonal pill that squares off a step while pressed. */
-[data-expressive='calendar'] header .AeBiU-LgbsSe.UZLCCd {
-  border-color: transparent !important;
-  border-radius: var(--md-sys-shape-corner-full) !important;
-  background: var(--md-sys-color-secondary-container) !important;
-  color: var(--md-sys-color-on-secondary-container) !important;
-  transition: border-radius var(--md-sys-motion-spatial-fast) !important;
-}
-[data-expressive='calendar'] header .AeBiU-LgbsSe.UZLCCd:active {
-  border-radius: var(--md-sys-shape-corner-small) !important;
-}
-[data-expressive='calendar'] header .AeBiU-LgbsSe.UZLCCd * {
-  color: inherit !important;
+[data-expressive='calendar'] :is(.pbeTDb, .OCQPo, .RAaXne, .Wl4EPb, .d3Ig7c) {
+  --gm3-sys-color-surface: var(--app-pane) !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
 }
 
-/* ---------- Create ---------- The app's compose FAB: flat on the frame, lifting a step on hover. */
+/* ---------- Create ---------- The app's compose FAB: flat on the frame, lifting a step on hover, squaring off a
+   step while pressed. Calendar paints both the holder and the button; the holder keeps the colour and shadow. */
 
-[data-expressive='calendar'] .t9Sj3d-BIzmGd {
-  --gm3-fab-container-color: var(--app-compose) !important;
-  --gm3-fab-icon-color: var(--on-app-compose) !important;
-  --gm3-fab-hover-icon-color: var(--on-app-compose) !important;
-  --gm3-fab-focus-icon-color: var(--on-app-compose) !important;
-  --gm3-fab-pressed-icon-color: var(--on-app-compose) !important;
-  --gm3-fab-container-shape-start-start: var(--md-sys-shape-corner-large) !important;
-  --gm3-fab-container-shape-start-end: var(--md-sys-shape-corner-large) !important;
-  --gm3-fab-container-shape-end-end: var(--md-sys-shape-corner-large) !important;
-  --gm3-fab-container-shape-end-start: var(--md-sys-shape-corner-large) !important;
+[data-expressive='calendar'] .dwlvNd:has(.gPr58d) {
   border-radius: var(--md-sys-shape-corner-large) !important;
   background: var(--app-compose) !important;
-  color: var(--on-app-compose) !important;
   box-shadow: none !important;
   transition:
     border-radius var(--md-sys-motion-spatial-fast),
     box-shadow var(--md-sys-motion-effects-fast) !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-expressive='calendar'] .t9Sj3d-BIzmGd:hover {
+  [data-expressive='calendar'] .dwlvNd:has(.gPr58d:hover) {
     box-shadow: var(--md-sys-elevation-1) !important;
   }
 }
-[data-expressive='calendar'] .t9Sj3d-BIzmGd:active {
+[data-expressive='calendar'] .dwlvNd:has(.gPr58d:active) {
   border-radius: var(--md-sys-shape-corner-medium) !important;
 }
-
-/* ---------- Grid ---------- Today's date in a primary circle. */
-
-[data-expressive='calendar'] [role='grid'] .nUt0vb.F262Ye {
-  background: var(--md-sys-color-primary) !important;
-  color: var(--md-sys-color-on-primary) !important;
+[data-expressive='calendar'] .gPr58d {
+  border-radius: inherit !important;
+  background: transparent !important;
+  color: var(--on-app-compose) !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
 }
-[data-expressive='calendar'] [role='grid'] .nUt0vb.F262Ye * {
+[data-expressive='calendar'] .gPr58d > .UTNHae {
+  border-radius: inherit !important;
+}
+
+/* ---------- Top bar ---------- */
+
+/* "Today": a tonal pill. The view switcher: a pill in the search colour, without its outline. */
+[data-expressive='calendar'] .AeBiU-LgbsSe.UZLCCd {
+  border-color: transparent !important;
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+[data-expressive='calendar'] .AeBiU-LgbsSe.I2n60c {
+  border-color: transparent !important;
+  background: var(--search-bg) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+[data-expressive='calendar'] .AeBiU-LgbsSe:is(.UZLCCd, .I2n60c) * {
   color: inherit !important;
 }
 
-/* ---------- Events ---------- Calendar's colours in the app's shapes. Hover lifts a single step, as cards do. */
-
-[data-expressive='calendar'] :is([data-eventid][role='button'], [data-eventchip]) {
-  border-radius: var(--md-sys-shape-corner-small) !important;
-  transition: box-shadow var(--md-sys-motion-effects-fast) !important;
+[data-expressive='calendar'] .UyW9db {
+  font: 400 22px/28px var(--md-ref-typeface-brand) !important;
+  letter-spacing: 0 !important;
 }
-[data-expressive='calendar'] :is([data-eventid][role='button'], [data-eventchip]) > * {
+[data-expressive='calendar'] .NHNHRd {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  padding-inline: 8px !important;
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  font: 500 12px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Calendar / Tasks: a connected button group. Each half keeps its outer pill end and small inner corners, with a gap
+   cut from the border Calendar already leaves; the chosen half rounds fully. */
+[data-expressive='calendar'] .dg8yV {
+  border-color: transparent !important;
+  background: var(--search-bg) !important;
+  background-clip: padding-box !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast) !important;
+}
+[data-expressive='calendar'] .dg8yV.aOXrUc {
+  border-radius: var(--md-sys-shape-corner-full) var(--md-sys-shape-corner-extra-small)
+    var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-full) !important;
+}
+[data-expressive='calendar'] .dg8yV.rzhZMe {
+  border-left: 1px solid transparent !important;
+  border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-full)
+    var(--md-sys-shape-corner-full) var(--md-sys-shape-corner-extra-small) !important;
+}
+[data-expressive='calendar'] body:not([data-viewfamily='TASKS']) .dg8yV.aOXrUc,
+[data-expressive='calendar'] body[data-viewfamily='TASKS'] .dg8yV.rzhZMe {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: var(--md-sys-color-secondary-container) !important;
+  background-clip: padding-box !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+[data-expressive='calendar'] .dg8yV > .UTNHae {
   border-radius: inherit !important;
 }
+[data-expressive='calendar'] .dg8yV * {
+  color: inherit !important;
+}
+
+/* ---------- Drawer ---------- */
+
+/* Search for people: the app's search pill. */
+[data-expressive='calendar'] .qXIcZc .J09ahd {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: var(--search-bg) !important;
+}
+[data-expressive='calendar'] .qXIcZc .J09ahd .Fgl6fe-fmcmS-yrriRe {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: transparent !important;
+}
+
+/* Rows show the app's state layer while focused, where Calendar uses a fixed grey. */
+[data-expressive='calendar'] :is(.qZvm2d-ibnC6b, .apkh1c, .ryakYc):focus-within {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent) !important;
+}
+
+/* ---------- Events ---------- Calendar's colours in the app's shapes. Calendar's own shadow layer (::before) does the
+   lifting, so there is one shadow: a step on hover, two while the event is open, three while it's dragged. */
+
+[data-expressive='calendar'] .GTG3wb,
+[data-expressive='calendar'] .GTG3wb::before {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+}
+[data-expressive='calendar'] .GTG3wb::after {
+  border-radius: inherit !important;
+}
+/* The 1px edge Calendar draws around an event that sits on another runs 1px outside it. */
+[data-expressive='calendar'] :is(.GTG3wb.Hrn1mc.EiZ8Dd, .GTG3wb.LLspoc, .GTG3wb.MmaWIb.KKjvXb.EiZ8Dd, .GTG3wb.YkxAAf)::after {
+  border-radius: calc(var(--md-sys-shape-corner-small) + 1px) !important;
+}
+[data-expressive='calendar'] .GTG3wb::before {
+  box-shadow: var(--md-sys-elevation-1) !important;
+  transition: opacity var(--md-sys-motion-effects-fast) !important;
+}
 @media (hover: hover) and (pointer: fine) {
-  [data-expressive='calendar'] :is([data-eventid][role='button'], [data-eventchip]):hover {
-    box-shadow: var(--md-sys-elevation-1) !important;
+  [data-expressive='calendar'] .GTG3wb:hover::before {
+    opacity: 1 !important;
   }
+}
+[data-expressive='calendar'] :is(.GTG3wb.KKjvXb, .GrxScd .GTG3wb:focus)::before {
+  box-shadow: var(--md-sys-elevation-2) !important;
+}
+[data-expressive='calendar'] .wbilU .GTG3wb {
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+[data-expressive='calendar'] .ryakYc.KKjvXb {
+  box-shadow: var(--md-sys-elevation-2) !important;
+}
+
+/* Month view: the app's state layers where Calendar uses fixed colours. */
+[data-expressive='calendar'] .FLFkR .KF4T6b:not(.UflSff):not(.smECzc):not(.KCIIIb):hover::before {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+[data-expressive='calendar'] .w48V4c.ubOFEd.F262Ye:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-primary) 8%, var(--md-sys-color-primary)) !important;
+}
+
+/* ---------- The event popup ---------- The app's dialog: the high container, extra-large corners, one shadow. */
+
+[data-expressive='calendar'] .ecHOgf {
+  --gm3-sys-color-surface-container: var(--md-sys-color-surface-container-high) !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+
+/* ---------- The event editor ---------- The page is the frame (through the remapped token); the main card a flat pane. */
+
+[data-expressive='calendar'] .CfZaMd {
+  --gm3-card-filled-container-color: var(--app-pane) !important;
+  box-shadow: none !important;
+}
+/* Filled fields, selects, the colour button and the description round a step, as the app's do; the title field
+   stays flat. */
+[data-expressive='calendar'] :is(
+    .Fgl6fe-fmcmS-yrriRe:not(.zN2gqd),
+    .r2ZjL-O1htCb .rHGeGc-TkwUic,
+    .Gxz3Gc-LgbsSe.jMGPRc,
+    .DyOaYd,
+    .DyOaYd .KCm9Q
+  ) {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+}
+[data-expressive='calendar'] :is(.r2ZjL-fXq9hf-bF1uUb, .Gxz3Gc-LgbsSe.jMGPRc > .UTNHae) {
+  border-radius: inherit !important;
+}
+
+/* ---------- Add-on rail ---------- On the frame, without the edge Calendar draws on one side. */
+
+[data-expressive='calendar'] .Kk7lMc-DWWcKd-OomVLb-haAclf {
+  background-color: transparent !important;
+  border-left-color: transparent !important;
+}
+
+/* ---------- Swatch labels ---------- The app's tooltip, where Calendar uses a fixed grey. */
+
+[data-expressive='calendar'] .RM9ulf .R8qYlc {
+  border-radius: var(--md-sys-shape-corner-extra-small) !important;
+  background-color: var(--md-sys-color-inverse-surface) !important;
+}
+[data-expressive='calendar'] .RM9ulf .AZnilc {
+  color: var(--md-sys-color-inverse-on-surface) !important;
+  font: 400 12px/16px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.4px !important;
 }

@@ -43,6 +43,10 @@ function describe(el: Element, depth: number, out: string[], parentStyle?: CSSSt
     const v = el.getAttribute(name);
     if (v !== null) attrs.push(`${name}=${v.slice(0, 24)}`);
   }
+  // data-* attributes that read as page state, which sites key their CSS on: enums (data-viewfamily="EVENT") and
+  // flags (data-expanded="true"). Ids, numbers and words, which could be content, are left out.
+  for (const { name, value } of el.attributes)
+    if (name.startsWith('data-') && /^(?:[A-Z][A-Z_]{0,23}|true|false)$/.test(value)) attrs.push(`${name}=${value}`);
   // Control names only ("Settings menu"): an item's label can carry its content (an event's title and time).
   const label = el.matches(LABELLED) ? el.getAttribute('aria-label') : null;
   if (label && isControlName(label)) attrs.push(`label="${label}"`);

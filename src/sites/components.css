@@ -31,7 +31,7 @@
 }
 
 /* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
-[data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe) *) {
+[data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe, .tB5Jxf-xl07Ob-XxIAqe) *) {
   border: none !important;
   border-radius: var(--md-sys-shape-corner-large) !important;
   background: var(--app-menu-bg) !important;
@@ -50,6 +50,23 @@
   background: transparent !important;
   box-shadow: none !important;
 }
+/* GM3 menus (Calendar's) paint their own surface (.tB5Jxf-xl07Ob-XxIAqe) and draw its shadow on a span.MMvswb
+   inside, which follows the surface's corners. The theme goes on that surface, so there is one surface and one
+   shadow, and the list inside stays clear. */
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe {
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background-color: var(--app-menu-bg) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe :is([role='menu'], [role='listbox']) {
+  border-radius: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-family: var(--md-ref-typeface-plain) !important;
+}
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe .aqdrmf-rymPhb-ibnC6b {
+  margin-inline: 4px !important;
+}
 [data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']) {
   border-radius: var(--md-sys-shape-corner-extra-small) !important;
   font-family: var(--md-ref-typeface-plain) !important;
@@ -57,17 +74,23 @@
     border-radius var(--md-sys-motion-spatial-fast),
     background-color var(--md-sys-motion-effects-fast) !important;
 }
-[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):is(:hover, :focus, :focus-visible) {
+/* GM3 list items (.aqdrmf-rymPhb-ibnC6b) draw their own state layer (span.UTNHae), so only the others get this one. */
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):not(.aqdrmf-rymPhb-ibnC6b):is(:hover, :focus, :focus-visible) {
   background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
 }
-[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitemcheckbox'], [role='menuitemradio'])[aria-checked='true'],
+/* The one chosen item of a single choice. Toggles (menuitemcheckbox) keep their check mark and no fill, so a menu of
+   switched-on options doesn't turn into a block of colour. */
+[data-expressive] :is([role='menu'], [role='listbox']) [role='menuitemradio'][aria-checked='true'],
 [data-expressive] :is([role='menu'], [role='listbox']) [role='option'][aria-selected='true'] {
   border-radius: var(--md-sys-shape-corner-medium) !important;
   background: var(--md-sys-color-tertiary-container) !important;
   color: var(--md-sys-color-on-tertiary-container) !important;
 }
+/* Closure's separators are 1px boxes; GM3's (.aqdrmf-clz4Ic) are padded rows that draw their line inside. */
 [data-expressive] [role='menu'] [role='separator'] {
   border-color: var(--md-sys-color-outline-variant) !important;
+}
+[data-expressive] [role='menu'] [role='separator']:not(.aqdrmf-clz4Ic) {
   background-color: var(--md-sys-color-outline-variant) !important;
 }
 
@@ -134,4 +157,24 @@
 }
 [data-expressive] .VfPpkd-LgbsSe :is(.VfPpkd-Jh9lGc, .VfPpkd-RLmnJb) {
   border-radius: inherit !important;
+}
+/* GM3 buttons (filled UywwFc, tonal FOBRw, outlined AeBiU, text mUIrbf) and icon buttons (pYTkkf standard, VYBDae
+   filled) set each corner from their own tokens: the same pills and press. */
+[data-expressive] :is(.UywwFc-LgbsSe, .FOBRw-LgbsSe, .AeBiU-LgbsSe, .mUIrbf-LgbsSe, .pYTkkf-Bz112c-LgbsSe, .VYBDae-Bz112c-LgbsSe) {
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  transition: border-radius var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive] :is(.UywwFc-LgbsSe, .FOBRw-LgbsSe, .AeBiU-LgbsSe, .mUIrbf-LgbsSe):active {
+  border-radius: var(--md-sys-shape-corner-small) !important;
+}
+[data-expressive] :is(.pYTkkf-Bz112c-LgbsSe, .VYBDae-Bz112c-LgbsSe):active {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+}
+/* Outlined buttons size their state layer from their tokens; it follows the corners instead. */
+[data-expressive] :is(.UywwFc-LgbsSe, .FOBRw-LgbsSe, .AeBiU-LgbsSe, .mUIrbf-LgbsSe, .pYTkkf-Bz112c-LgbsSe, .VYBDae-Bz112c-LgbsSe) > .UTNHae {
+  border-radius: inherit !important;
+}
+[data-expressive] :is(.UywwFc-LgbsSe, .FOBRw-LgbsSe, .AeBiU-LgbsSe, .mUIrbf-LgbsSe) {
+  font-family: var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
 }
