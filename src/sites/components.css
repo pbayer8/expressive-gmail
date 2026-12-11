@@ -171,13 +171,17 @@
   background-color: var(--md-sys-color-outline-variant) !important;
 }
 
-/* Search in the Google bar (header form[role=search]): the app's search pill, with a hover state layer. */
+/* Search in the Google bar (header form[role=search]): the app's search pill, with a hover state layer. The corners are
+   extra-large, as Google's own 28px, not full: on the 48px bar they meet as a pill, and a form that grows to hold
+   search options (Calendar's) stays a rounded box rather than turning into an oval that clips what's inside. */
 [data-expressive] header form[role='search'] {
   border: none !important;
-  border-radius: var(--md-sys-shape-corner-full) !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
   background: var(--search-bg) !important;
   box-shadow: none !important;
-  transition: background-color var(--md-sys-motion-effects-default) !important;
+  transition:
+    background-color var(--md-sys-motion-effects-default),
+    box-shadow var(--md-sys-motion-effects-default) !important;
 }
 @media (hover: hover) and (pointer: fine) {
   [data-expressive] header form[role='search']:hover {

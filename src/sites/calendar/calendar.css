@@ -19,6 +19,8 @@
  *   button.nUt0vb.dg8yV                 the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
  *   .f1QMue.ncGL0c                      a week number in a mini month (.hop6jc the top one, .MSiqPe the bottom one)
  *   .qXIcZc .J09ahd                     Search for people, a GM3 filled field (.Fgl6fe-fmcmS-yrriRe) in a box
+ *   .BYXlo                              search options, which Calendar puts inside the Google bar's search form under
+ *                                       the input: rows .Mj8vl (label .pZ7y4c, field .aSTvTe), Reset and Search .z2kin
  *   .qZvm2d-ibnC6b / .apkh1c            the drawer's calendar and booking page rows
  *   .GTG3wb                             a timed event; its ::before is the shadow Calendar shows when it's open
  *                                       (.KKjvXb) or keyboard-focused (body.GrxScd), its ::after a 1px edge
@@ -164,6 +166,18 @@
 }
 [data-expressive='calendar'] .dg8yV * {
   color: inherit !important;
+}
+
+/* Search options open: the search bar and the options under it become one card in the menu colour over the page,
+   at level 3, as the app's menus. The panel paints Calendar's pane colour, so it goes clear. Calendar hides it with
+   display: none once built. */
+[data-expressive='calendar'] header form[role='search']:has(.BYXlo:not([style*='display: none'], [hidden])) {
+  background: var(--app-menu-bg) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+[data-expressive='calendar'] .BYXlo {
+  background: transparent !important;
+  color: var(--md-sys-color-on-surface) !important;
 }
 
 /* ---------- Drawer ---------- */
