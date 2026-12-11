@@ -11,11 +11,11 @@
  *   .neVct-LS81yb-tJHJj                    "Pinned" / "Others"
  *   .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb         the composer ("Take a note"); .fmcmS-LwH6nd its placeholder
  *   .gkA7Yd-sKfxWe                         the notes grid
- *   .IZ65Hb-n0tgWb / .IZ65Hb-TBnied        a note's frame (Keep moves it with transform) and its card
+ *   .IZ65Hb-n0tgWb / .IZ65Hb-TBnied        a note's frame (Keep moves it with transform) and its card; .cXXICe-RCfa3e while dragging
  *   .<code>-h1U9Be-hxXJme                  a note colour on the card, its select check and its swatch;
  *                                          zTETae is no colour, notes.ts lists the rest
  *   .h1U9Be-AHe6Kc-sKfxWe                  a note with a background picture
- *   .IZ65Hb-r4nke-haAclf                   a note's title; .LwH6nd on its empty textbox while it shows the placeholder
+ *   .IZ65Hb-r4nke-haAclf                   a note's title; .LwH6nd on the separate placeholder with .r4nke-YPqjbf or .vIzZGf-r4nke-YPqjbf
  *   .Q0hgme-XPtOyb / .XPtOyb-fmcmS         label and reminder chips, and their text
  *   .IZ65Hb-NGme3c                         a note's select check (.K4efff once ticked)
  *   .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd           a selected note; .IZ65Hb-O1htCb-bF1uUb its ring, an overlay Keep adds
@@ -249,10 +249,14 @@
 [data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-TBnied {
   border-radius: var(--md-sys-shape-corner-large-increased) !important;
 }
-/* Hover: the card lifts one level, as a filled card does; the frame is Keep's to move. */
+/* Use one diffuse hover shadow on the card. Keep paints a separate shadow on its frame. */
 @media (hover: hover) and (pointer: fine) {
-  [data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb:hover .IZ65Hb-TBnied {
-    box-shadow: var(--md-sys-elevation-1) !important;
+  [data-expressive='keep'] .gkA7Yd-sKfxWe .IZ65Hb-n0tgWb:hover:not(.cXXICe-RCfa3e) {
+    box-shadow: none !important;
+
+    & .IZ65Hb-TBnied {
+      box-shadow: 0 4px 18px 2px color-mix(in srgb, var(--md-sys-color-shadow) 14%, transparent) !important;
+    }
   }
 }
 /* Selected: the card squares off a step, 20 to 12, and Keep's ring follows its corners in primary. The ring is new on
@@ -362,8 +366,8 @@
   border-radius: inherit !important;
   background: transparent !important;
 }
-[data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-r4nke-haAclf [role='textbox'].LwH6nd {
-  color: color-mix(in srgb, var(--note-fg, currentColor) 90%, transparent) !important;
+[data-expressive='keep'] .h1U9Be-xhiy4 :is(.r4nke-YPqjbf, .vIzZGf-r4nke-YPqjbf).LwH6nd {
+  color: var(--note-fg, inherit) !important;
 }
 [data-expressive='keep'] .IZ65Hb-TBnied .fmcmS-LwH6nd {
   color: color-mix(in srgb, var(--note-fg, currentColor) 72%, transparent) !important;
