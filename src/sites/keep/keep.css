@@ -30,6 +30,11 @@
  *   .Q0hgme-fmcmS-LgbsSe                   text buttons; .IZ65Hb-iib5kc a note's Close
  *   .IZ65Hb-jfdpUb-fmcmS                   a note's "Edited" time
  *   .IZ65Hb-nK2kYb                         a note's bottom toolbar; .vUSp5d while the note scrolls under it
+ *   .IZ65Hb-vIzZGf-L9AdLc-haAclf           the open text editor; .IZ65Hb-vIzZGf-bVEB4e-qJTHM closed text and list items
+ *   .vIzZGf-fmcmS-sn54Q / .NYTeh-tJHJj-TdyTDe   a highlighted text run and the checklist disclosure icon
+ *   .hSRGPd-e1YmVc                        a link preview, with title -r4nke and domain -hSRGPd
+ *   .RPzgNd-hSRGPd-e1YmVc-WsjYwc            the preview count on a closed note; the open note uses -RPzgNd-LgbsSe
+ *                                          and -Rsbfue-NkyfNe-LgbsSe (with the preview prefix) for More and Remove All
  *   .IZ65Hb-hSRGPd-V68bde                  the popup on a link in a note
  *   .nEeMgc-V68bde-sKfxWe                  the background options popup: colour swatches (.Q0hgme-hxXJme-LgbsSe) and
  *                                          picture options (.AHe6Kc-LgbsSe-sKfxWe, ring .AHe6Kc-LgbsSe-VtOx3e)
@@ -208,11 +213,30 @@
   color: color-mix(in srgb, var(--note-fg, currentColor) 60%, transparent) !important;
 }
 
+/* Keep's links and previews have their own light and dark colors. Pair them with the themed note's surface. */
+[data-expressive='keep'] .IZ65Hb-TBnied:is(.zTETae-h1U9Be-hxXJme, [data-expressive-notes='tonal'] [class*='-h1U9Be-hxXJme']) {
+  & :is(.IZ65Hb-vIzZGf-L9AdLc-haAclf, .IZ65Hb-vIzZGf-bVEB4e-qJTHM) a:any-link,
+  & :is(.IZ65Hb-vIzZGf-L9AdLc-haAclf, .IZ65Hb-vIzZGf-bVEB4e-qJTHM) a:any-link span:not(.vIzZGf-fmcmS-sn54Q, .NYTeh-tJHJj-TdyTDe),
+  & :is(.hSRGPd-e1YmVc-r4nke, .RPzgNd-hSRGPd-e1YmVc-WsjYwc, .hSRGPd-e1YmVc-RPzgNd-LgbsSe, .hSRGPd-e1YmVc-Rsbfue-NkyfNe-LgbsSe) {
+    color: var(--note-fg) !important;
+  }
+  & :is(.hSRGPd-e1YmVc, .RPzgNd-hSRGPd-e1YmVc-WsjYwc) {
+    background-color: var(--note-chip) !important;
+  }
+  & .hSRGPd-e1YmVc-hSRGPd {
+    color: color-mix(in srgb, var(--note-fg) 90%, var(--note-chip)) !important;
+  }
+}
+
 /* ---------- Note cards ---------- */
 
 /* Low specificity on purpose: Keep's selected-note outline still wins over the cleared edge. */
 :where([data-expressive='keep']) .IZ65Hb-TBnied {
   border-color: transparent;
+}
+/* Let the card's background tint the outline in light mode, including notes that use Keep's own colors. */
+[data-expressive='keep'][data-theme-mode='light'] .gkA7Yd-sKfxWe .IZ65Hb-TBnied {
+  border-color: color-mix(in srgb, currentColor 11%, transparent) !important;
 }
 [data-expressive='keep'] .IZ65Hb-TBnied {
   transition:
