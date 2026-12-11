@@ -214,8 +214,8 @@ function parseBody(node: unknown): { html?: string; text?: string } {
     found = true;
   }
   if (!found) return {};
-  // Unverified against live Gmail: every fixture has [6] = 1; 0 is assumed to mean plain text.
-  return at(node, 6) === 0 ? { text: content } : { html: content };
+  // Gmail can send a plain-text line break as <br> followed by a source newline. Count the pair once.
+  return at(node, 6) === 0 ? { text: content.replace(/<br\s*\/?>\r?\n?/gi, '\n') } : { html: content };
 }
 
 interface RawAttachment {

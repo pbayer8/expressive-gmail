@@ -71,6 +71,21 @@ describe('repeated thread in one response (gmail.js 2021 draft then send)', () =
   });
 });
 
+it('reads line-break tags in a sent plain-text body as newlines', () => {
+  const threadId = 'thread-f:123';
+  const messageId = 'msg-f:123';
+  const content = 'Thanks!<br>\r\n<BR />\nSee you <soon> & bring snacks.<br/>\nNext line.<br>Another line.\nPlain newline.';
+  const body = [null, [[0, null, [null, content]]], 0, null, null, null, 0];
+  const nested = [threadId, null, [[messageId, [null, null, null, null, 'Plans', body]]]];
+  const flat = ['Plans', '', 0, threadId, [[messageId, null, null, null, null, null, 0, 'Plans', body, '', ['^f']]]];
+
+  for (const wrapper of [nested, flat]) {
+    const message = parseThreadResponse([0, [wrapper]]).threads[0]!.messages[0]!;
+    expect(message.bodyHtml).toBeUndefined();
+    expect(message.bodyText).toBe('Thanks!\n\nSee you <soon> & bring snacks.\nNext line.\nAnother line.\nPlain newline.');
+  }
+});
+
 describe('current nested shape with attachments, plain text and a draft', () => {
   const parsed = parseThreadResponse(fixture('fd-current.json'));
   const trip = parsed.threads.find((t) => t.id === 'thread-f:1846500000000000007')!;
