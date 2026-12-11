@@ -15,7 +15,7 @@
  *   .<code>-h1U9Be-hxXJme                  a note colour on the card, its select check and its swatch;
  *                                          zTETae is no colour, notes.ts lists the rest
  *   .h1U9Be-AHe6Kc-sKfxWe                  a note with a background picture
- *   .IZ65Hb-r4nke-haAclf                   a note's title
+ *   .IZ65Hb-r4nke-haAclf                   a note's title; .LwH6nd on its empty textbox while it shows the placeholder
  *   .Q0hgme-XPtOyb / .XPtOyb-fmcmS         label and reminder chips, and their text
  *   .IZ65Hb-NGme3c                         a note's select check (.K4efff once ticked)
  *   .IZ65Hb-n0tgWb.IZ65Hb-gk6SMd           a selected note; .IZ65Hb-O1htCb-bF1uUb its ring, an overlay Keep adds
@@ -234,8 +234,8 @@
 :where([data-expressive='keep']) .IZ65Hb-TBnied {
   border-color: transparent;
 }
-/* Let the card's background tint the outline in light mode, including notes that use Keep's own colors. */
-[data-expressive='keep'][data-theme-mode='light'] .gkA7Yd-sKfxWe .IZ65Hb-TBnied {
+/* Let the note background tint the outline in light mode, including notes that use Keep's own colors. */
+[data-expressive='keep'][data-theme-mode='light'] :is(.gkA7Yd-sKfxWe, .h1U9Be-xhiy4) .IZ65Hb-TBnied {
   border-color: color-mix(in srgb, currentColor 11%, transparent) !important;
 }
 [data-expressive='keep'] .IZ65Hb-TBnied {
@@ -346,6 +346,9 @@
 [data-expressive='keep'] .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb:focus-within {
   box-shadow: var(--md-sys-elevation-3) !important;
 }
+[data-expressive='keep'][data-theme-mode='light'] .h1U9Be-xhiy4 > .IZ65Hb-n0tgWb:focus {
+  border-color: transparent !important;
+}
 [data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-TBnied.zTETae-h1U9Be-hxXJme {
   --note-bg: var(--app-compose);
   --note-fg: var(--on-app-compose);
@@ -358,6 +361,9 @@
 [data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-s2gQvd {
   border-radius: inherit !important;
   background: transparent !important;
+}
+[data-expressive='keep'] .h1U9Be-xhiy4 .IZ65Hb-r4nke-haAclf [role='textbox'].LwH6nd {
+  color: color-mix(in srgb, var(--note-fg, currentColor) 90%, transparent) !important;
 }
 [data-expressive='keep'] .IZ65Hb-TBnied .fmcmS-LwH6nd {
   color: color-mix(in srgb, var(--note-fg, currentColor) 72%, transparent) !important;
