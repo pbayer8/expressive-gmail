@@ -42,6 +42,11 @@
  *                                          .Q0hgme-MPu53c Keep's checkbox picture (.VIpgJd-MPu53c-barxie ticked)
  *   .Q0hgme-vDaB1c                         the snackbar (.ZiwkRe shown, .pcs7Mc flashing on a repeat): message -Ne3sFf,
  *                                          Undo -JIbuQc, dismiss -IYtByb
+ *   .x5ghY-MJoBVe-sKfxWe                   the search page's filters: sections .x5ghY-MJoBVe-b0t70b (.eNQpWc Types,
+ *                                          .x00ATb Labels, .mdiTk Things, .GEUYHe People, .J5uZjd Colors), their heading
+ *                                          -tJHJj (title -r4nke, More -tJHJj-RPzgNd-LgbsSe, .K4efff once it says Less) and
+ *                                          grid -bN97Pc; tiles .x5ghY-MJoBVe-yOOK0 (body -haAclf, icon -Bz112c, name
+ *                                          -V67aGc); [class*=JNdkSc] someone without a photo; .kPTQic-nUpftc a narrow page
  */
 
 /* ---------- Frame ---------- */
@@ -696,6 +701,332 @@
 [data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c.VIpgJd-MPu53c-barxie::after {
   clip-path: inset(0 0 0 0);
   transition: clip-path var(--md-sys-motion-spatial-default);
+}
+
+/* ---------- Search ----------
+ * The filters under the search box as the app's panes: each section a 28-round card with its heading in the title
+ * type, More as a text button whose chevron turns, and tiles 20 round inside it (concentric with the card's 8px inset)
+ * that square off a step when pressed. Each Type, Label and Thing sits in one of the app's Expressive shapes in its
+ * section's container colour (Types primary, Labels secondary on the app's label cookie, Things tertiary); search.ts
+ * hands each icon's image over as --expressive-glyph so it draws in the theme's colour. Opening search, the sections
+ * rise in turn and the shapes bloom from a quarter turn; hovering a tile turns its shape an eighth.
+ *
+ * Keep sizes the grid from a tile's width (rows of square tiles) and animates its height, so tiles stay square: the
+ * gaps are their transparent borders, which the grid's negative margin takes back at the card's edges. It shows a
+ * section by clearing an inline display: none, which restarts the entrance; its own entrance (200px up) is dropped.
+ * The grid is a listbox, so the menu rules in components.css are undone here.
+ */
+
+[data-expressive='keep'] .x5ghY-MJoBVe-sKfxWe {
+  --keep-shape-cookie9: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 1.4C53.6 1.4 57.3 2.7 60.2 5.3C63.1 8 67 9.4 71 9.3C78.8 9 85.5 14.6 86.6 22.4C87.1 26.3 89.2 29.9 92.3 32.3C98.5 37.1 100 45.8 95.8 52.4C93.7 55.7 93 59.8 93.8 63.7C95.5 71.3 91.1 78.9 83.7 81.3C79.9 82.5 76.7 85.2 74.9 88.7C71.2 95.6 63 98.6 55.7 95.6C52.1 94.1 47.9 94.1 44.3 95.6C37 98.6 28.8 95.6 25.1 88.7C23.3 85.2 20.1 82.5 16.3 81.3C8.9 78.9 4.5 71.3 6.2 63.7C7 59.8 6.3 55.7 4.2 52.4C0 45.8 1.5 37.1 7.7 32.3C10.8 29.9 12.9 26.3 13.4 22.4C14.5 14.6 21.2 9 29 9.3C33 9.4 36.9 8 39.8 5.3C42.7 2.7 46.4 1.4 50 1.4Z'/%3E%3C/svg%3E");
+  --keep-shape-clover4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 9.8C50.5 9.4 51 9.1 51.4 8.7C62.8 0 78.8 1 88.9 11.1C99 21.2 100 37.2 91.3 48.6C90.9 49 90.6 49.5 90.2 50C90.6 50.5 90.9 51 91.3 51.4C100 62.8 99 78.8 88.9 88.9C78.8 99 62.8 100 51.4 91.3C51 90.9 50.5 90.6 50 90.2C49.5 90.6 49 90.9 48.6 91.3C37.2 100 21.2 99 11.1 88.9C1 78.8 0 62.8 8.7 51.4C9.1 51 9.4 50.5 9.8 50C9.4 49.5 9.1 49 8.7 48.6C0 37.2 1 21.2 11.1 11.1C21.2 1 37.2 0 48.6 8.7C49 9.1 49.5 9.4 50 9.8Z'/%3E%3C/svg%3E");
+  --keep-shape-sunny: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M99.7 50C99.7 51.8 99.1 53.6 97.8 55C95.3 58 92.8 61 90.2 64C89.2 65.2 88.5 66.7 88.4 68.4C88.1 72.3 87.8 76.2 87.5 80C87.2 83.8 84.2 86.9 80.3 87.2C76.5 87.5 72.6 87.8 68.7 88.1C67.1 88.2 65.5 88.9 64.3 89.9C61.3 92.5 58.3 95 55.4 97.5C52.4 100 48.2 100 45.3 97.5C42.3 95 39.3 92.5 36.4 89.9C35.1 88.9 33.6 88.2 31.9 88.1C28 87.8 24.2 87.5 20.3 87.2C16.5 86.9 13.4 83.8 13.1 80C12.8 76.2 12.5 72.3 12.2 68.4C12.1 66.7 11.4 65.2 10.4 64C7.8 61 5.3 58 2.8 55C0.3 52.1 0.3 47.9 2.8 45C5.3 42 7.8 39 10.4 36.1C11.4 34.8 12.1 33.3 12.2 31.6C12.5 27.7 12.8 23.8 13.1 20C13.4 16.2 16.5 13.1 20.3 12.8C24.2 12.5 28 12.2 31.9 11.9C33.6 11.8 35.1 11.1 36.4 10.1C39.3 7.5 42.3 5 45.3 2.5C48.2 0 52.4 0 55.4 2.5C58.3 5 61.3 7.5 64.3 10.1C65.5 11.1 67.1 11.8 68.7 11.9C72.6 12.2 76.5 12.5 80.3 12.8C84.2 13.1 87.2 16.2 87.5 20C87.8 23.8 88.1 27.7 88.4 31.6C88.5 33.3 89.2 34.8 90.2 36.1C92.8 39 95.3 42 97.8 45C99.1 46.4 99.7 48.2 99.7 50Z'/%3E%3C/svg%3E");
+  --keep-shape-cookie7: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 2.2C54.9 2.2 59.8 4 63.5 7.8C66.5 10.8 70.5 12.7 74.8 13.2C85.3 14.4 92.8 23.8 91.6 34.3C91.1 38.6 92.1 42.9 94.4 46.5C100 55.5 97.3 67.2 88.4 72.8C84.8 75.1 82 78.6 80.6 82.7C77.1 92.6 66.2 97.8 56.3 94.4C52.2 92.9 47.8 92.9 43.7 94.4C33.8 97.8 22.9 92.6 19.4 82.7C18 78.6 15.2 75.1 11.6 72.8C2.7 67.2 0 55.5 5.6 46.5C7.9 42.9 8.9 38.6 8.4 34.3C7.2 23.8 14.7 14.4 25.2 13.2C29.5 12.7 33.5 10.8 36.5 7.8C40.2 4 45.1 2.2 50 2.2Z'/%3E%3C/svg%3E");
+  --keep-shape-cookie4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M87.1 87.1C81 93.2 71.6 95.9 62.2 91.9C60.8 91.3 59.5 90.7 58.1 90.1C52.9 87.9 47.1 87.9 41.9 90.1C40.6 90.7 39.2 91.3 37.9 91.9C19.1 100 0 81 8.2 62.2C8.7 60.8 9.3 59.5 9.9 58.1C12.1 52.9 12.1 47.1 9.9 41.9C9.3 40.6 8.7 39.2 8.2 37.9C0 19.1 19 0 37.8 8.1C39.2 8.7 40.6 9.3 41.9 9.9C47.1 12.1 52.9 12.1 58.1 9.9C59.5 9.3 60.8 8.7 62.1 8.1C80.9 0 100 19 91.9 37.8C91.3 39.2 90.7 40.5 90.1 41.9C87.9 47.1 87.9 52.9 90.1 58.1C90.7 59.4 91.3 60.8 91.9 62.1C95.9 71.5 93.2 81 87.1 87.1Z'/%3E%3C/svg%3E");
+  --keep-shape-cookie12: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0.5C52.6 0.5 55.1 1.5 57 3.6C59.5 6.3 63.4 7.4 66.9 6.3C72.2 4.6 77.8 7.8 79 13.3C79.8 16.9 82.6 19.7 86.2 20.5C91.7 21.7 94.9 27.3 93.2 32.6C92.1 36.1 93.1 40 95.9 42.5C100 46.2 100 52.7 95.9 56.5C93.1 59 92.1 62.8 93.2 66.4C94.9 71.7 91.7 77.3 86.2 78.5C82.6 79.3 79.8 82.1 79 85.7C77.8 91.2 72.2 94.4 66.9 92.7C63.4 91.6 59.5 92.6 57 95.4C53.2 99.5 46.8 99.5 43 95.4C40.5 92.6 36.7 91.6 33.1 92.7C27.8 94.4 22.2 91.2 21 85.7C20.2 82.1 17.4 79.3 13.8 78.5C8.3 77.3 5.1 71.7 6.8 66.4C7.9 62.8 6.9 59 4.1 56.5C0 52.7 0 46.2 4.1 42.5C6.9 40 7.9 36.1 6.8 32.6C5.1 27.3 8.3 21.7 13.8 20.5C17.4 19.7 20.2 16.9 21 13.3C22.2 7.8 27.8 4.6 33.1 6.3C36.7 7.4 40.5 6.3 43 3.6C44.9 1.5 47.4 0.5 50 0.5Z'/%3E%3C/svg%3E");
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b {
+  --search-card: var(--app-pane);
+  --search-tile: var(--md-sys-color-surface-container);
+  --search-delay: calc(var(--search-section, 0) * 50ms);
+  padding: 0 8px 8px !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  background: var(--search-card) !important;
+  box-shadow: none !important;
+  color: var(--md-sys-color-on-surface) !important;
+  transition: none !important;
+  animation:
+    expressive-keep-search-rise var(--md-sys-motion-spatial-default) backwards,
+    expressive-fade-in var(--md-sys-motion-effects-default) backwards;
+  animation-delay: var(--search-delay);
+}
+/* Dark cards sit a step above the frame, as the notes do. */
+[data-expressive='keep'][data-theme-mode='dark'] .x5ghY-MJoBVe-b0t70b {
+  --search-card: var(--md-sys-color-surface-container-high);
+  --search-tile: var(--md-sys-color-surface-container-highest);
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b.x00ATb {
+  --search-section: 1;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b.mdiTk {
+  --search-section: 2;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b.GEUYHe {
+  --search-section: 3;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b.J5uZjd {
+  --search-section: 4;
+}
+@keyframes expressive-keep-search-rise {
+  from {
+    translate: 0 24px;
+  }
+}
+@keyframes expressive-keep-search-bloom {
+  from {
+    scale: 0.4;
+    rotate: -90deg;
+  }
+}
+@keyframes expressive-keep-search-pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+/* Heading row: the title, and More at the end on the same line. */
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-tJHJj {
+  display: flex !important;
+  align-items: center;
+  height: auto !important;
+  min-height: 40px;
+  padding: 12px 0 8px 12px !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-r4nke {
+  color: var(--md-sys-color-on-surface) !important;
+  font: 500 16px/24px var(--md-ref-typeface-brand) !important;
+  letter-spacing: 0.15px !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-tJHJj-RPzgNd-LgbsSe.Q0hgme-fmcmS-LgbsSe {
+  position: relative !important;
+  inset: auto !important;
+  height: 40px !important;
+  margin-left: auto !important;
+  padding: 10px 12px 10px 16px !important;
+  color: var(--md-sys-color-primary) !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-tJHJj-RPzgNd-LgbsSe::after {
+  content: '\e5cf';
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: top;
+  font: 400 20px/20px 'Material Symbols Rounded';
+  transition: rotate var(--md-sys-motion-spatial-default);
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-tJHJj-RPzgNd-LgbsSe.K4efff::after {
+  rotate: 180deg;
+}
+
+/* The grid: no menu surface; its height unrolls on the app's spatial motion (Keep hides the extra rows at 218ms, which
+   the fast curve has all but finished when collapsing). */
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-bN97Pc[role='listbox'] {
+  margin: -4px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: height var(--md-sys-motion-spatial-default) !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-b0t70b-bN97Pc[role='listbox'][aria-expanded='false'] {
+  transition: height var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-sKfxWe .x5ghY-MJoBVe-b0t70b-bN97Pc[role='listbox'] .x5ghY-MJoBVe-yOOK0[role='option'] {
+  --search-col: 0;
+  border: 4px solid transparent !important;
+  border-radius: calc(var(--md-sys-shape-corner-large-increased) + 4px) !important;
+  background: transparent !important;
+  transition: none !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0[role='option']:focus-visible {
+  outline-offset: -3px !important;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:nth-child(4n + 2) {
+  --search-col: 1;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:nth-child(4n + 3) {
+  --search-col: 2;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:nth-child(4n + 4) {
+  --search-col: 3;
+}
+
+/* Tiles: a step off the card, with a state layer in the text colour under the shape. */
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk, .GEUYHe) .x5ghY-MJoBVe-yOOK0-haAclf {
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
+  background: var(--search-tile) !important;
+  color: var(--md-sys-color-on-surface);
+  transition: border-radius var(--md-sys-motion-spatial-fast);
+}
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk, .GEUYHe) .x5ghY-MJoBVe-yOOK0-haAclf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:hover .x5ghY-MJoBVe-yOOK0-haAclf::before {
+    opacity: 0.08;
+  }
+  [data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk) .x5ghY-MJoBVe-yOOK0:hover .x5ghY-MJoBVe-yOOK0-Bz112c::before {
+    rotate: 45deg;
+  }
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:is(:focus-visible, :active) .x5ghY-MJoBVe-yOOK0-haAclf::before {
+  opacity: 0.1;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:active .x5ghY-MJoBVe-yOOK0-haAclf {
+  border-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk, .GEUYHe) .x5ghY-MJoBVe-yOOK0-V67aGc {
+  top: 70% !important;
+  height: auto !important;
+  padding: 0 8px !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font: 500 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+}
+[data-expressive='keep'] .kPTQic-nUpftc :is(.eNQpWc, .x00ATb, .mdiTk, .GEUYHe) .x5ghY-MJoBVe-yOOK0-V67aGc {
+  font-size: 12px !important;
+  line-height: 16px !important;
+}
+
+/* The shape and its icon, once search.ts has handed the icon over. */
+[data-expressive='keep'] .eNQpWc {
+  --search-shape-bg: var(--md-sys-color-primary-container);
+  --search-shape-fg: var(--md-sys-color-on-primary-container);
+}
+[data-expressive='keep'] .x00ATb {
+  --search-shape-bg: var(--md-sys-color-secondary-container);
+  --search-shape-fg: var(--md-sys-color-on-secondary-container);
+  --search-shape: var(--keep-shape-cookie4);
+}
+[data-expressive='keep'] .mdiTk {
+  --search-shape-bg: var(--md-sys-color-tertiary-container);
+  --search-shape-fg: var(--md-sys-color-on-tertiary-container);
+}
+[data-expressive='keep'] .eNQpWc .x5ghY-MJoBVe-yOOK0:nth-child(4n + 1),
+[data-expressive='keep'] .mdiTk .x5ghY-MJoBVe-yOOK0:nth-child(4n + 4) {
+  --search-shape: var(--keep-shape-cookie9);
+}
+[data-expressive='keep'] .eNQpWc .x5ghY-MJoBVe-yOOK0:nth-child(4n + 2),
+[data-expressive='keep'] .mdiTk .x5ghY-MJoBVe-yOOK0:nth-child(4n + 3) {
+  --search-shape: var(--keep-shape-clover4);
+}
+[data-expressive='keep'] .eNQpWc .x5ghY-MJoBVe-yOOK0:nth-child(4n + 3) {
+  --search-shape: var(--keep-shape-sunny);
+}
+[data-expressive='keep'] .eNQpWc .x5ghY-MJoBVe-yOOK0:nth-child(4n + 4),
+[data-expressive='keep'] .mdiTk .x5ghY-MJoBVe-yOOK0:nth-child(4n + 2) {
+  --search-shape: var(--keep-shape-cookie7);
+}
+[data-expressive='keep'] .mdiTk .x5ghY-MJoBVe-yOOK0:nth-child(4n + 1) {
+  --search-shape: var(--keep-shape-cookie12);
+}
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk) .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph'] {
+  background-image: none !important;
+  opacity: 1 !important;
+}
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk) .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph']::before,
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk) .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph']::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk) .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph']::before {
+  top: 20%;
+  left: 28%;
+  width: 44%;
+  height: 44%;
+  background: var(--search-shape-bg);
+  mask: var(--search-shape, var(--keep-shape-cookie9)) center / contain no-repeat;
+  transition:
+    rotate var(--md-sys-motion-spatial-default),
+    scale var(--md-sys-motion-spatial-fast);
+  animation:
+    expressive-keep-search-bloom var(--md-sys-motion-spatial-default) backwards,
+    expressive-fade-in var(--md-sys-motion-effects-fast) backwards;
+  animation-delay: calc(var(--search-delay) + 60ms + var(--search-col) * 40ms);
+}
+[data-expressive='keep'] :is(.eNQpWc, .x00ATb, .mdiTk) .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph']::after {
+  top: 31%;
+  left: 39%;
+  width: 22%;
+  height: 22%;
+  background: var(--search-shape-fg);
+  mask: var(--expressive-glyph) center / contain no-repeat;
+  animation:
+    expressive-keep-search-pop var(--md-sys-motion-spatial-default) backwards,
+    expressive-fade-in var(--md-sys-motion-effects-default) backwards;
+  animation-delay: calc(var(--search-delay) + 100ms + var(--search-col) * 40ms);
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-yOOK0:active .x5ghY-MJoBVe-yOOK0-Bz112c::before {
+  scale: 0.9;
+}
+
+/* People: the photo a step higher, over the name; someone without one gets the group icon on the secondary container. */
+[data-expressive='keep'] .GEUYHe .x5ghY-MJoBVe-yOOK0-Bz112c {
+  top: 20% !important;
+  bottom: auto !important;
+  width: 44% !important;
+  height: 44% !important;
+  border-radius: 50% !important;
+  animation: expressive-keep-search-pop var(--md-sys-motion-spatial-default) backwards;
+  animation-delay: calc(var(--search-delay) + 60ms + var(--search-col) * 40ms);
+}
+[data-expressive='keep'] .GEUYHe .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph'] {
+  background: var(--md-sys-color-secondary-container) !important;
+  opacity: 1 !important;
+}
+[data-expressive='keep'] .GEUYHe .x5ghY-MJoBVe-yOOK0-Bz112c[style*='--expressive-glyph']::after {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  background: var(--md-sys-color-on-secondary-container);
+  mask: var(--expressive-glyph) center / contain no-repeat;
+}
+
+/* Colours: the swatches pop in along the row and grow on hover; the no-colour one keeps an outline, and the focus ring
+   goes round the swatch. */
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:nth-child(8n + 5) {
+  --search-col: 4;
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:nth-child(8n + 6) {
+  --search-col: 5;
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:nth-child(8n + 7) {
+  --search-col: 6;
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:nth-child(8n + 8) {
+  --search-col: 7;
+}
+[data-expressive='keep'] .x5ghY-MJoBVe-sKfxWe .J5uZjd .x5ghY-MJoBVe-b0t70b-bN97Pc[role='listbox'] .x5ghY-MJoBVe-yOOK0[role='option'] {
+  border-width: 0 !important;
+  outline: none !important;
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0-Bz112c {
+  width: 64% !important;
+  height: 64% !important;
+  border-color: transparent !important;
+  transition: scale var(--md-sys-motion-spatial-fast) !important;
+  animation:
+    expressive-keep-search-pop var(--md-sys-motion-spatial-default) backwards,
+    expressive-fade-in var(--md-sys-motion-effects-fast) backwards;
+  animation-delay: calc(var(--search-delay) + 60ms + var(--search-col) * 30ms);
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0-Bz112c.zTETae-h1U9Be-hxXJme {
+  border-color: var(--md-sys-color-outline-variant) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:hover .x5ghY-MJoBVe-yOOK0-Bz112c {
+    scale: 1.1;
+  }
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:active .x5ghY-MJoBVe-yOOK0-Bz112c {
+  scale: 0.92;
+}
+[data-expressive='keep'] .J5uZjd .x5ghY-MJoBVe-yOOK0:focus-visible .x5ghY-MJoBVe-yOOK0-Bz112c {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+}
+/* Reduced motion: everything fades in at once. */
+@media (prefers-reduced-motion: reduce) {
+  [data-expressive='keep'] .x5ghY-MJoBVe-sKfxWe :is(.x5ghY-MJoBVe-b0t70b, .x5ghY-MJoBVe-yOOK0) {
+    --search-section: 0 !important;
+    --search-col: 0 !important;
+  }
 }
 
 /* ---------- Label picker ---------- Labelling a note: the menu surface, its rows as menu items. */

@@ -7,6 +7,7 @@ import { siteFor } from '../../src/sites';
 import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/notes';
 import { cornerFrames } from '../../src/sites/keep/zoom';
 import { unrollSide } from '../../src/sites/keep/menus';
+import { filterGlyphs } from '../../src/sites/keep/search';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
 import { isControlName } from '../../src/sites/capture';
@@ -309,6 +310,28 @@ describe('Keep menu unroll', () => {
     // Over the button, or opened with nothing to go by: from the top.
     expect(unrollSide({ top: 100, bottom: 400 }, 200)).toBe('down');
     expect(unrollSide({ top: 300, bottom: 600 }, null)).toBe('down');
+  });
+});
+
+describe('Keep search filters', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  it('hands each filter icon’s image to the sheet, leaves photos alone, and follows tiles Keep adds later', async () => {
+    const tile = (section: string, inline = '') =>
+      `<div class="x5ghY-MJoBVe-b0t70b ${section}"><div class="x5ghY-MJoBVe-yOOK0"><div class="x5ghY-MJoBVe-yOOK0-haAclf"><div class="x5ghY-MJoBVe-yOOK0-Bz112c" style="${inline}"></div></div></div></div>`;
+    const icon = 'url("data:image/svg+xml;base64,PHN2Zy8+")';
+    document.body.innerHTML = `<style>.x5ghY-MJoBVe-yOOK0-Bz112c { background-image: ${icon} }</style><div class="x5ghY-MJoBVe-sKfxWe">${tile('eNQpWc')}${tile('GEUYHe', 'background-image: url(photo.jpg)')}${tile('J5uZjd')}</div>`;
+    const stop = filterGlyphs();
+    const icons = [...document.querySelectorAll<HTMLElement>('.x5ghY-MJoBVe-yOOK0-Bz112c')];
+    expect(icons.map((el) => el.style.getPropertyValue('--expressive-glyph'))).toEqual([icon, '', '']);
+
+    const page = document.querySelector('.x5ghY-MJoBVe-sKfxWe')!;
+    page.insertAdjacentHTML('beforeend', tile('mdiTk'));
+    const added = page.lastElementChild!.querySelector<HTMLElement>('.x5ghY-MJoBVe-yOOK0-Bz112c')!;
+    await vi.waitFor(() => expect(added.style.getPropertyValue('--expressive-glyph')).toBe(icon));
+
+    stop();
+    expect(icons[0].style.getPropertyValue('--expressive-glyph')).toBe('');
   });
 });
 

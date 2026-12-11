@@ -30,7 +30,6 @@
   outline-offset: 2px !important;
 }
 
-/* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
 /* Reduced motion, as the app's tokens.css: spatial motion snaps and fades stay short, so everything below that moves
    on these tokens fades in place instead. */
 @media (prefers-reduced-motion: reduce) {
@@ -88,6 +87,7 @@
     expressive-fade-in var(--md-sys-motion-effects-fast);
 }
 
+/* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
 [data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe, .tB5Jxf-xl07Ob-XxIAqe) *) {
   border: none !important;
   border-radius: var(--md-sys-shape-corner-large) !important;
