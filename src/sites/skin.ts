@@ -21,6 +21,11 @@ export interface SiteSkin {
   css: string;
   /** Elements whose own background shows the site's scheme, tried before body and html. The skin must not paint them. */
   schemeProbes?: string[];
+  /**
+   * The site's own scheme, for a site whose page background can't tell because it paints from the colour tokens the
+   * skin sets (Calendar). Null when it can't say; the probes are read then.
+   */
+  siteDark?: (systemDark: boolean) => boolean | null;
   /** The site's own choices in the theme sheet. */
   options?: SiteOption[];
   /** Where the theme button goes in the site's top bar: before the first element matching `before`. */
@@ -143,6 +148,8 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
    * page twice on every site change and restarted every transition from the site's own values.
    */
   const siteDark = (): boolean | null => {
+    const own = site.siteDark?.(system.matches);
+    if (own != null) return own;
     const body = document.body;
     const probes = [...(site.schemeProbes ?? []).map((s) => document.querySelector(s)), body, root];
     body.setAttribute(PROBE_ATTR, '');
@@ -157,12 +164,12 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
     }
   };
 
-  // "System" follows the site, so the skin matches whatever the site draws itself (its own icons and pictures).
-  // The site's own scheme also goes on `html[data-site-scheme]`, so a sheet can adapt what the site drew for it.
+  // "System" follows the OS, as Gmail does, whatever the site's own setting. The site's own scheme goes on
+  // `html[data-site-scheme]`, so a sheet can adapt what the site drew for it (Keep's icons are images in its scheme).
   const apply = () => {
     const { theme } = state;
     const own = document.body ? siteDark() : null;
-    const dark = resolveDark(theme.themeMode, own ?? system.matches);
+    const dark = resolveDark(theme.themeMode, system.matches);
     const key = `${JSON.stringify(theme)}|${dark}|${own}|${JSON.stringify(state.prefs)}`;
     if (key === applied) return;
     applied = key;
@@ -221,7 +228,13 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady, { once: true });
   else onReady();
-  system.addEventListener('change', schedule);
+  // The OS switching light and dark recolours a "System" theme at once, under the same cross-fade as a theme change.
+  const onSystem = () => {
+    if (stopped) return;
+    if (state.theme.themeMode === 'system') crossfadeTheme(apply);
+    else schedule();
+  };
+  system.addEventListener('change', onSystem);
 
   // The theme is the Gmail app's own settings store, so a change here or in Gmail shows in both, live.
   // A change made in this tab already renders under its cross-fade; one from another tab starts its own.
@@ -252,7 +265,7 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
     cleanups.forEach((fn) => fn());
     listeners.clear();
     document.removeEventListener('DOMContentLoaded', onReady);
-    system.removeEventListener('change', schedule);
+    system.removeEventListener('change', onSystem);
     for (const el of ours) el.remove();
     root.removeAttribute(ATTR);
     for (const o of options) root.removeAttribute(`${ATTR}-${o.key}`);

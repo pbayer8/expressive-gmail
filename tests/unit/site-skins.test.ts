@@ -170,14 +170,44 @@ describe('startSkin', () => {
     expect(colors()).toBe(rolesCss(googleVars(false)));
   });
 
-  it('in system mode, follows the site’s own dark scheme over the OS', () => {
+  it('in system mode, follows the OS whatever the site’s own scheme, and marks the site’s', () => {
     document.body.style.backgroundColor = 'rgb(32, 33, 36)';
     try {
       stop = startSkin(site, 'chrome-extension://abc/');
-      expect(document.documentElement.dataset.themeMode).toBe('dark');
+      expect(document.documentElement.dataset.themeMode).toBe('light');
+      expect(document.documentElement.dataset.siteScheme).toBe('dark');
     } finally {
       document.body.style.backgroundColor = '';
     }
+  });
+
+  it('follows the OS switching light and dark, live', () => {
+    let dark = false;
+    const changes = new Set<() => void>();
+    window.matchMedia = ((query: string) => ({
+      get matches() {
+        return query.includes('dark') && dark;
+      },
+      addEventListener: (_: string, fn: () => void) => changes.add(fn),
+      removeEventListener: (_: string, fn: () => void) => changes.delete(fn),
+    })) as unknown as typeof window.matchMedia;
+    stop = startSkin(site, 'chrome-extension://abc/');
+    expect(document.documentElement.dataset.themeMode).toBe('light');
+    dark = true;
+    changes.forEach((fn) => fn());
+    expect(document.documentElement.dataset.themeMode).toBe('dark');
+    expect(colors()).toBe(rolesCss(googleVars(true)));
+    stop();
+    stop = undefined;
+    expect(changes.size).toBe(0);
+  });
+
+  it('takes the site’s own scheme from the skin when its page paints from the skin’s tokens', () => {
+    const siteDark = vi.fn(() => true);
+    stop = startSkin({ ...site, siteDark }, 'chrome-extension://abc/');
+    expect(siteDark).toHaveBeenCalledWith(false);
+    expect(document.documentElement.dataset.siteScheme).toBe('dark');
+    expect(document.documentElement.dataset.themeMode).toBe('light');
   });
 
   it('reads the site’s scheme from the body alone, with its own sheets left on', () => {
@@ -197,6 +227,26 @@ describe('startSkin', () => {
       expect(document.body.hasAttribute(PROBE_ATTR)).toBe(false);
     } finally {
       spy.mockRestore();
+    }
+  });
+});
+
+describe('Calendar', () => {
+  it('reads Calendar’s own scheme from its body', () => {
+    const calendar = siteFor('calendar.google.com')!;
+    const body = document.body;
+    try {
+      body.className = 'DO879e';
+      expect(calendar.siteDark!(true)).toBe(false);
+      body.className = 'DO879e CcsDpe';
+      expect(calendar.siteDark!(false)).toBe(true);
+      body.className = 'DO879e PC2yOb';
+      expect(calendar.siteDark!(true)).toBe(true);
+      expect(calendar.siteDark!(false)).toBe(false);
+      body.className = '';
+      expect(calendar.siteDark!(true)).toBeNull();
+    } finally {
+      body.className = '';
     }
   });
 });

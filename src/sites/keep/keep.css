@@ -37,6 +37,9 @@
  *   .zyxPWd-L9AdLc                         the reminder popup
  *   .Q0hgme-suEOdc / .suEOdc-AHe6Kc        tooltip and its reveal circle
  *   .VIpgJd-MPu53c[role=checkbox]          a checkbox (list items, the label picker)
+ *   .EnFNjd-L9AdLc                         Settings: title -r4nke, sections .EnFNjd-x3Eknd (heading -r4nke),
+ *                                          checkbox rows .EnFNjd-MPu53c-x3Eknd (label -V67aGc), actions -yePe5c;
+ *                                          .Q0hgme-MPu53c Keep's checkbox picture (.VIpgJd-MPu53c-barxie ticked)
  *   .Q0hgme-vDaB1c                         the snackbar (.ZiwkRe shown, .pcs7Mc flashing on a repeat): message -Ne3sFf,
  *                                          Undo -JIbuQc, dismiss -IYtByb
  */
@@ -389,6 +392,23 @@
 [data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe:active {
   border-radius: var(--md-sys-shape-corner-small) !important;
 }
+/* State layers in the button's own colour (8% hover, 10% focus and press), as the app's. Keep greys them, fills a
+   button on any focus and outlines it in grey on a click too; focus shows from the keyboard only, with the app's ring.
+   Close (.IZ65Hb-iib5kc) is tonal and has its own. */
+[data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe:not(.IZ65Hb-iib5kc):focus {
+  background-color: transparent !important;
+}
+[data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe:focus:not(:focus-visible) {
+  outline: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe:not(.IZ65Hb-iib5kc):hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent) !important;
+  }
+}
+[data-expressive='keep'] .Q0hgme-fmcmS-LgbsSe:not(.IZ65Hb-iib5kc):is(:focus-visible, :active) {
+  background-color: color-mix(in srgb, currentColor 10%, transparent) !important;
+}
 [data-expressive='keep'] .IZ65Hb-iib5kc {
   margin-right: 12px !important;
   background: var(--note-chip, var(--md-sys-color-secondary-container)) !important;
@@ -541,11 +561,6 @@
 [data-expressive='keep'] .bF1uUb-sKfxWe .Q0hgme-fmcmS-LgbsSe {
   color: var(--md-sys-color-primary) !important;
 }
-@media (hover: hover) and (pointer: fine) {
-  [data-expressive='keep'] .bF1uUb-sKfxWe .Q0hgme-fmcmS-LgbsSe:hover {
-    background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent) !important;
-  }
-}
 /* Edit labels: a headline, rows with a state layer, and the row being typed in filled like the app's fields. */
 [data-expressive='keep'] .mQXP-BivLOc-bN97Pc {
   padding: 24px 12px 8px !important;
@@ -593,6 +608,94 @@
 [data-expressive='keep'] .mQXP-BivLOc-yePe5c {
   border: none !important;
   padding: 8px 16px 16px !important;
+}
+
+/* Settings: the app's dialog layout, 24 in from every edge with the title at the start in HeadlineSmall; sections
+   headed like the app's settings (LabelLarge 600 in primary), rows in BodyMedium, and the app's checkboxes. */
+[data-expressive='keep'] .EnFNjd-L9AdLc {
+  padding: 24px !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.25px !important;
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc-r4nke {
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 24px/32px var(--md-ref-typeface-brand) !important;
+  letter-spacing: 0 !important;
+  text-align: start !important;
+}
+[data-expressive='keep'] .EnFNjd-x3Eknd-r4nke {
+  color: var(--md-sys-color-primary) !important;
+  font: 600 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.1px !important;
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc :is(.EnFNjd-MPu53c-x3Eknd-V67aGc, .EnFNjd-gXDg4d-YCFW1-V67aGc) {
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.25px !important;
+}
+/* The rows scroll in a box of their own; it reaches 12px past them so the checkboxes' round state layers aren't cut. */
+[data-expressive='keep'] .EnFNjd-L9AdLc-bN97Pc-haAclf {
+  margin: -12px !important;
+  padding: 12px !important;
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc-yePe5c {
+  gap: 8px;
+  margin-top: 24px !important;
+}
+/* The app's checkbox (.m3-checkbox) in place of Keep's grey picture of one and its grey border: a 2px outline in on-surface-variant that
+   fills with primary, the check wiping in from the start, and a round state layer. */
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c {
+  position: relative;
+  border: none !important;
+  border-radius: 2px;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 1 !important;
+  filter: none !important;
+  transition:
+    background-color var(--md-sys-motion-effects-fast),
+    box-shadow var(--md-sys-motion-effects-fast),
+    scale var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c.VIpgJd-MPu53c-barxie {
+  background-color: var(--md-sys-color-primary);
+  box-shadow: none;
+  color: var(--md-sys-color-primary);
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c::before,
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c::before {
+  inset: -11px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-effects-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c:hover::before {
+    opacity: 0.08;
+  }
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c:focus-visible::before {
+  opacity: 0.1;
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c::after {
+  inset: 0;
+  background: var(--md-sys-color-on-primary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--md-sys-motion-effects-fast);
+}
+[data-expressive='keep'] .EnFNjd-L9AdLc .Q0hgme-MPu53c.VIpgJd-MPu53c-barxie::after {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--md-sys-motion-spatial-default);
 }
 
 /* ---------- Label picker ---------- Labelling a note: the menu surface, its rows as menu items. */
@@ -678,11 +781,6 @@
 }
 [data-expressive='keep'] .Q0hgme-vDaB1c .Q0hgme-vDaB1c-JIbuQc {
   color: var(--md-sys-color-inverse-primary) !important;
-}
-@media (hover: hover) and (pointer: fine) {
-  [data-expressive='keep'] .Q0hgme-vDaB1c .Q0hgme-vDaB1c-JIbuQc:hover {
-    background: color-mix(in srgb, var(--md-sys-color-inverse-primary) 8%, transparent) !important;
-  }
 }
 /* The dismiss glyph is a white image: white on the dark inverse surface of a light theme, dark on a dark theme's. */
 [data-expressive='keep'] .Q0hgme-vDaB1c-IYtByb {
