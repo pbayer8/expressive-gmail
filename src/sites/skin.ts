@@ -234,11 +234,14 @@ export function startSkin(site: SiteSkin, fontBase: string): () => void {
   });
   void loadSettings();
   loadSitePrefs();
-  const unsubPrefs = useSitePrefs.subscribe((s) => {
+  const unsubPrefs = useSitePrefs.subscribe((s, prev) => {
     const prefs = prefsFor(options, s.all[site.name]);
     if (JSON.stringify(prefs) === JSON.stringify(state.prefs)) return;
     state = { ...state, prefs };
-    apply();
+    // A change of choice (Keep's note colours) recolours the page like a theme change, so it cross-fades the same way.
+    // The stored choices arriving at load just apply.
+    if (prev.loaded) crossfadeTheme(apply);
+    else apply();
   });
 
   return () => {

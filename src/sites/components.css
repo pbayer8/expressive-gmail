@@ -31,6 +31,63 @@
 }
 
 /* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
+/* Reduced motion, as the app's tokens.css: spatial motion snaps and fades stay short, so everything below that moves
+   on these tokens fades in place instead. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-expressive] {
+    --md-sys-motion-spatial-fast: 1ms linear;
+    --md-sys-motion-spatial-default: 1ms linear;
+    --md-sys-motion-spatial-slow: 1ms linear;
+    --md-sys-motion-effects-fast: 150ms linear;
+    --md-sys-motion-effects-default: 150ms linear;
+    --md-sys-motion-effects-slow: 150ms linear;
+  }
+}
+
+/* A menu unrolls from the edge beside its button, as the app's menus do: a clip from its first 28px on FastSpatial
+   with a 4px drift and a FastEffects fade. The clip reaches 12px past the surface so its shadow shows (16 + 12 keeps
+   the corners concentric), and lets go when the unroll ends. GM3 menus run it from their open class, in place of their
+   scale from 0.8, and write the side they opened on into their transform origin; a skin's script marks other menus
+   with data-expressive-unroll. */
+@keyframes expressive-unroll-down {
+  from {
+    clip-path: inset(-12px -12px calc(100% - 28px) -12px round 28px);
+    translate: 0 -4px;
+  }
+  to {
+    clip-path: inset(-12px round 28px);
+    translate: 0 0;
+  }
+}
+@keyframes expressive-unroll-up {
+  from {
+    clip-path: inset(calc(100% - 28px) -12px -12px -12px round 28px);
+    translate: 0 4px;
+  }
+  to {
+    clip-path: inset(-12px round 28px);
+    translate: 0 0;
+  }
+}
+@keyframes expressive-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+[data-expressive] .tB5Jxf-xl07Ob-XxIAqe {
+  --gm3-menu-surface-container-animating-open-transform: none !important;
+}
+[data-expressive] :is(.tB5Jxf-xl07Ob-XxIAqe-OWXEXe-FNFY6c, [data-expressive-unroll='down']) {
+  animation:
+    expressive-unroll-down var(--md-sys-motion-spatial-fast),
+    expressive-fade-in var(--md-sys-motion-effects-fast);
+}
+[data-expressive] :is(.tB5Jxf-xl07Ob-XxIAqe-OWXEXe-FNFY6c[style*='bottom;'], [data-expressive-unroll='up']) {
+  animation:
+    expressive-unroll-up var(--md-sys-motion-spatial-fast),
+    expressive-fade-in var(--md-sys-motion-effects-fast);
+}
+
 [data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe, .tB5Jxf-xl07Ob-XxIAqe) *) {
   border: none !important;
   border-radius: var(--md-sys-shape-corner-large) !important;
@@ -153,12 +210,56 @@
   letter-spacing: 0.4px !important;
 }
 
-/* Dialogs: extra-large corners on the high container. */
-[data-expressive] :is(.VfPpkd-wzTsW .VfPpkd-P5QLlc, [role='alertdialog']) {
+/* Dialogs: extra-large corners on the high container. A snackbar can be an alertdialog too (one whose message is a
+   status); it keeps its inverse surface. */
+[data-expressive] :is(.VfPpkd-wzTsW .VfPpkd-P5QLlc, [role='alertdialog']:not(:has(> [role='status']))) {
   border-radius: var(--md-sys-shape-corner-extra-large) !important;
   background: var(--md-sys-color-surface-container-high) !important;
   color: var(--md-sys-color-on-surface) !important;
   box-shadow: var(--md-sys-elevation-3) !important;
+}
+/* Scrims: the app's, 40% in light and 64% in dark, since M3's 32% all but vanishes over a dark theme. GM3 dialogs
+   (.uW2Fw-IE5DDf) and Google's older backdrop (.bJZIjf, shown with .qs41qe). */
+[data-expressive] :is(.uW2Fw-IE5DDf, .bJZIjf) {
+  background-color: var(--app-scrim) !important;
+}
+[data-expressive] .bJZIjf {
+  transition: opacity var(--md-sys-motion-effects-default) !important;
+}
+
+/* Snackbars: the app's (.m3-snackbar). GM3's (.zyTWof-YAxtVc in .zyTWof-Ng57nc, open -FNFY6c, closing -FnSee) take the
+   inverse surface with 28 corners, a pill on one line, and rise 24px into place on DefaultSpatial instead of scaling
+   from 0.8; they drop 12px as they fade. */
+[data-expressive] .zyTWof-YAxtVc {
+  --gm3-snackbar-container-color: var(--md-sys-color-inverse-surface) !important;
+  --gm3-snackbar-container-shape-start-start: var(--md-sys-shape-corner-extra-large) !important;
+  --gm3-snackbar-container-shape-start-end: var(--md-sys-shape-corner-extra-large) !important;
+  --gm3-snackbar-container-shape-end-end: var(--md-sys-shape-corner-extra-large) !important;
+  --gm3-snackbar-container-shape-end-start: var(--md-sys-shape-corner-extra-large) !important;
+  --gm3-snackbar-supporting-text-color: var(--md-sys-color-inverse-on-surface) !important;
+  --gm3-snackbar-supporting-text-font: var(--md-ref-typeface-plain) !important;
+  transform: translateY(24px) scale(0.96) !important;
+}
+[data-expressive] .zyTWof-Ng57nc-OWXEXe-FNFY6c .zyTWof-YAxtVc {
+  transform: none !important;
+  transition:
+    opacity var(--md-sys-motion-effects-default),
+    transform var(--md-sys-motion-spatial-default) !important;
+}
+[data-expressive] .zyTWof-Ng57nc-OWXEXe-FnSee .zyTWof-YAxtVc {
+  transform: translateY(12px) !important;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-effects-default) !important;
+}
+
+/* Checkboxes squeeze to 0.9 while pressed, as the app's do. GM3's box (.KGC9Kd-YQoJzd) follows its input, which a
+   press on the input's label activates too. */
+[data-expressive] .KGC9Kd-YQoJzd {
+  transition: scale var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive] .KGC9Kd-muHVFf-bMcfAe:enabled:active ~ .KGC9Kd-YQoJzd {
+  scale: 0.9;
 }
 
 /* Buttons: full pills that square off a step while pressed, on DefaultEffects so a press never overshoots. */

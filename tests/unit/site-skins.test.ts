@@ -6,6 +6,7 @@ import { Hct, argbFromHex } from '@material/material-color-utilities';
 import { siteFor } from '../../src/sites';
 import { KEEP_COLORS, noteColorsCss, noteTones } from '../../src/sites/keep/notes';
 import { cornerFrames } from '../../src/sites/keep/zoom';
+import { unrollSide } from '../../src/sites/keep/menus';
 import { prefsFor, setSitePref, useSitePrefs } from '../../src/sites/prefs';
 import { SKIN_HOSTS, SKIN_MATCHES } from '../../src/sites/hosts';
 import { isControlName } from '../../src/sites/capture';
@@ -248,6 +249,16 @@ describe('Keep note zoom', () => {
   it('leaves a move with no zoom alone', () => {
     expect(cornerFrames([{ offset: 0, scale: [1, 1] }, { offset: 1, scale: [1, 1] }], 20, 28)).toBeNull();
     expect(cornerFrames([{ offset: 0, scale: [0, 0] }, { offset: 1, scale: [1, 1] }], 20, 28)).toBeNull();
+  });
+});
+
+describe('Keep menu unroll', () => {
+  it('unrolls up only for a menu that landed above the press that opened it', () => {
+    expect(unrollSide({ top: 100, bottom: 400 }, 80)).toBe('down');
+    expect(unrollSide({ top: 300, bottom: 600 }, 610)).toBe('up');
+    // Over the button, or opened with nothing to go by: from the top.
+    expect(unrollSide({ top: 100, bottom: 400 }, 200)).toBe('down');
+    expect(unrollSide({ top: 300, bottom: 600 }, null)).toBe('down');
   });
 });
 

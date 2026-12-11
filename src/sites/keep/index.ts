@@ -1,6 +1,7 @@
 import type { SiteSkin } from '../skin';
 import css from './keep.css?inline';
 import { noteColorsCss } from './notes';
+import { unrollMenus } from './menus';
 import { followNoteZoom } from './zoom';
 
 export const keep: Omit<SiteSkin, 'host'> = {
@@ -20,6 +21,9 @@ export const keep: Omit<SiteSkin, 'host'> = {
       default: 'tonal',
     },
   ],
-  enhance: () => followNoteZoom(),
+  enhance: () => {
+    const stops = [followNoteZoom(), unrollMenus()];
+    return () => stops.forEach((stop) => stop());
+  },
   themeCss: ({ dark, prefs }, vars) => (prefs.notes === 'tonal' ? noteColorsCss(vars['--md-sys-color-primary'] ?? '#0b57d0', dark) : ''),
 };

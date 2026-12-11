@@ -36,6 +36,9 @@
  *   .VIpgJd-xl07Ob / .VIpgJd-j7LFlb        menus and their items (.VIpgJd-j7LFlb-ZmdkE highlighted, -bN97Pc content)
  *   .zyxPWd-L9AdLc                         the reminder popup
  *   .Q0hgme-suEOdc / .suEOdc-AHe6Kc        tooltip and its reveal circle
+ *   .VIpgJd-MPu53c[role=checkbox]          a checkbox (list items, the label picker)
+ *   .Q0hgme-vDaB1c                         the snackbar (.ZiwkRe shown, .pcs7Mc flashing on a repeat): message -Ne3sFf,
+ *                                          Undo -JIbuQc, dismiss -IYtByb
  */
 
 /* ---------- Frame ---------- */
@@ -514,6 +517,27 @@
 [data-expressive='keep'] .VIpgJd-TUo6Hb.bF1uUb-sKfxWe.n9oEIb {
   border-radius: 0 !important;
 }
+/* They come in as the app's dialogs do, from 0.88 and 12px low on DefaultSpatial while the scrim fades in. Keep centres
+   them with transform, so the motion uses scale and translate. */
+[data-expressive='keep'] .VIpgJd-TUo6Hb.bF1uUb-sKfxWe:not(.n9oEIb) {
+  transition:
+    opacity var(--md-sys-motion-effects-default),
+    scale var(--md-sys-motion-spatial-default),
+    translate var(--md-sys-motion-spatial-default) !important;
+}
+[data-expressive='keep'] .VIpgJd-TUo6Hb-xJ5Hnf.bF1uUb-xJ5Hnf {
+  transition: opacity var(--md-sys-motion-effects-default) !important;
+}
+@starting-style {
+  [data-expressive='keep'] .VIpgJd-TUo6Hb.bF1uUb-sKfxWe:not(.n9oEIb) {
+    opacity: 0;
+    scale: 0.88;
+    translate: 0 12px;
+  }
+  [data-expressive='keep'] .VIpgJd-TUo6Hb-xJ5Hnf.bF1uUb-xJ5Hnf {
+    opacity: 0 !important;
+  }
+}
 [data-expressive='keep'] .bF1uUb-sKfxWe .Q0hgme-fmcmS-LgbsSe {
   color: var(--md-sys-color-primary) !important;
 }
@@ -608,6 +632,64 @@
 }
 [data-expressive='keep'] :is(.mQXP-L9AdLc-oKdM2c.VIpgJd-LgbsSe-XpnDCe, .t0O6ic-mQXP-oKdM2c:focus) {
   background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent) !important;
+}
+
+/* Checkboxes (list items, the label picker) squeeze to 0.9 while pressed, as the app's do. */
+[data-expressive='keep'] .VIpgJd-MPu53c[role='checkbox'] {
+  transition: scale var(--md-sys-motion-spatial-fast) !important;
+}
+[data-expressive='keep'] .VIpgJd-MPu53c[role='checkbox']:active {
+  scale: 0.9;
+}
+
+/* ---------- Snackbar ---------- "Note archived, Undo" as the app's snackbar: the inverse surface, 28 round, level 3,
+   rising 24px into place on DefaultSpatial (.ZiwkRe once shown) and fading on FastEffects as it goes, with Undo in
+   inverse primary. Keep's repeat flash (.pcs7Mc, its 4px border) turns inverse primary too. */
+
+[data-expressive='keep'] .Q0hgme-vDaB1c {
+  background-color: var(--md-sys-color-inverse-surface) !important;
+  color: var(--md-sys-color-inverse-on-surface) !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+  transform: translateY(24px) scale(0.96) !important;
+  transition:
+    opacity var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-effects-default) !important;
+}
+[data-expressive='keep'] .Q0hgme-vDaB1c.ZiwkRe {
+  transform: none !important;
+  transition:
+    opacity var(--md-sys-motion-effects-default),
+    transform var(--md-sys-motion-spatial-default) !important;
+}
+@keyframes expressive-keep-toast-again {
+  20%,
+  80% {
+    border-color: var(--md-sys-color-inverse-primary);
+  }
+}
+[data-expressive='keep'] .Q0hgme-vDaB1c.pcs7Mc {
+  animation-name: expressive-keep-toast-again !important;
+}
+[data-expressive='keep'] .Q0hgme-vDaB1c-Ne3sFf {
+  color: inherit !important;
+  font-family: var(--md-ref-typeface-plain) !important;
+  letter-spacing: 0.25px !important;
+}
+[data-expressive='keep'] .Q0hgme-vDaB1c .Q0hgme-vDaB1c-JIbuQc {
+  color: var(--md-sys-color-inverse-primary) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-expressive='keep'] .Q0hgme-vDaB1c .Q0hgme-vDaB1c-JIbuQc:hover {
+    background: color-mix(in srgb, var(--md-sys-color-inverse-primary) 8%, transparent) !important;
+  }
+}
+/* The dismiss glyph is a white image: white on the dark inverse surface of a light theme, dark on a dark theme's. */
+[data-expressive='keep'] .Q0hgme-vDaB1c-IYtByb {
+  filter: brightness(0) invert(1);
+}
+[data-expressive='keep'][data-theme-mode='dark'] .Q0hgme-vDaB1c-IYtByb {
+  filter: brightness(0) invert(0.19);
 }
 
 /* ---------- Tooltips ---------- Keep reveals its tooltip with a growing circle; the circle takes the tooltip colour. */
