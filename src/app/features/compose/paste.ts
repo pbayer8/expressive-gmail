@@ -68,13 +68,19 @@ function blockRemote(el: Element) {
   }
 }
 
+// A Content-ID never has spaces, quotes, angle brackets or backslashes, and they could close the attribute.
+const NOT_IN_CONTENT_ID = /[\s"'<>\\]/g;
+
 /** What the editor holds, as it goes out: pictures held back from quoted mail go back in, and inline pictures by their cid: again. */
 export function outgoingHtml(html: string): string {
   if (!html.includes('data-blocked-') && !html.includes('data-cid')) return html;
   const t = document.createElement('template');
   t.innerHTML = html;
   for (const img of t.content.querySelectorAll('img[data-cid]')) {
-    img.setAttribute('src', `cid:${img.getAttribute('data-cid')}`);
+    const cid = img.getAttribute('data-cid') ?? '';
+    const clean = cid.replace(NOT_IN_CONTENT_ID, '');
+    // One that had any of them is dropped, not repaired into a different address.
+    if (clean && clean === cid) img.setAttribute('src', `cid:${clean}`);
     img.removeAttribute('data-cid');
   }
   for (const name of BLOCKABLE) {
@@ -95,7 +101,8 @@ export function isSafeLink(href: string) {
 export function cleanPaste(html: string): string {
   const safe = DOMPurify.sanitize(html, { ALLOWED_TAGS: TAGS, ALLOWED_ATTR: ['href', 'src', 'alt', 'style', 'colspan', 'rowspan'], RETURN_DOM_FRAGMENT: true });
   const root = document.createElement('div');
-  root.append(safe);
+  // Null when the input can't be sanitized at all; then nothing is pasted.
+  if (safe) root.append(safe);
 
   // Google Docs wraps the whole paste in <b style="font-weight:normal" id="docs-internal-guid-...">.
   for (const el of [...root.querySelectorAll<HTMLElement>('b, strong')]) {

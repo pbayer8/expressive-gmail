@@ -241,7 +241,9 @@
     },
   };
 
-  const id = location.hash.slice(1) || '1-expressive';
+  const asked = location.hash.slice(1);
+  // The id is one of the page's own, matched against the hash, never the hash itself.
+  const id = Object.keys(slides).find((key) => key === asked) ?? '1-expressive';
   document.body.innerHTML = slides[id]();
   Promise.all([document.fonts.load('440 20px GSF'), document.fonts.load('24px Symbols'), ...[...document.images].map((i) => i.decode())])
     .then(() => document.fonts.ready)

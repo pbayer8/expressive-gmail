@@ -5,6 +5,7 @@ import { appendQuote, applySignature, findSignature, removeQuotes } from './sign
 import { INSERT_CONFIG, cleanPaste, isSafeLink, outgoingHtml, pastedUrl, sanitizeForEditor } from './paste';
 import { useSettingsStore } from '../../state/settings';
 import { unsettled } from './settle';
+import { stripTags } from '../../../shared/strip-tags';
 
 export interface EditorHandle {
   /** "start": above everything; "end": after the last thing you wrote (above the signature). */
@@ -148,7 +149,7 @@ function isBlankNode(n: Node) {
 
 export function Editor({ initialHtml, onChange, onFiles, onSlash, onLink, placeholder, label, ref, minHeight, activeDescendant, controls }: EditorProps) {
   const el = useRef<HTMLDivElement>(null);
-  const [empty, setEmpty] = useState(!initialHtml.replace(/<[^>]+>/g, '').trim());
+  const [empty, setEmpty] = useState(!stripTags(initialHtml).trim());
   const kept = useKeptSelection(el);
   // Cmd/Ctrl+Shift+V pastes plain text, as in Docs.
   const plainPaste = useRef(false);
@@ -425,7 +426,10 @@ export function Editor({ initialHtml, onChange, onFiles, onSlash, onLink, placeh
         const node = el.current;
         if (!node || (e.target !== node && e.target !== e.currentTarget)) return;
         const sig = findSignature(node);
-        const below = sig ? sig.getBoundingClientRect().bottom : node.lastElementChild?.getBoundingClientRect().bottom ?? 0;
+        // Measure the text itself: a body of bare text nodes has no last element, and every click would count as below it.
+        const body = document.createRange();
+        body.selectNodeContents(node);
+        const below = sig ? sig.getBoundingClientRect().bottom : body.getBoundingClientRect().bottom;
         if (e.clientY > below || e.target === e.currentTarget) {
           e.preventDefault();
           focusAt('end');
