@@ -10,6 +10,7 @@
  *   .tEhMVd                             everything Calendar draws, on its frame
  *   .pbeTDb / .OCQPo / .RAaXne /        the week, day, month, year and schedule panes
  *     .Wl4EPb / .d3Ig7c
+ *   .mXmivb > .K2fuAf                   the square frame that clips the pane, and the pane's holder, which slides (.awlKSe)
  *   .uEzZIb / .hEtGGf / .pj10z /        what Calendar shades the top edge of once scrolled (grid, drawer, popup)
  *     .QhxxQc / .ldpAcc
  *   .dwlvNd > button.nUt0vb.gPr58d      Create, in its raised holder; .fPL74e its menu arrow
@@ -51,6 +52,11 @@
 }
 [data-expressive='calendar'] :is(.pbeTDb, .OCQPo, .RAaXne, .Wl4EPb, .d3Ig7c) {
   --gm3-sys-color-surface: var(--app-pane) !important;
+  border-radius: var(--md-sys-shape-corner-extra-large) !important;
+}
+/* Flipping to another week slides a second pane in over the first, 56px off, so its middle reached the frame's corner and
+   squared it until the slide ended. The frame rounds as the panes do, so its corners hold still. */
+[data-expressive='calendar'] .mXmivb {
   border-radius: var(--md-sys-shape-corner-extra-large) !important;
 }
 /* Calendar's own scrollbars are 16px wide in the grid, and the day headers and the out-of-office strips above it are
