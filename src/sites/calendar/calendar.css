@@ -18,12 +18,17 @@
  *   .UyW9db / .NHNHRd                   the date range title and the badge beside it
  *   button.nUt0vb.dg8yV                 the Calendar / Tasks switch: .aOXrUc the Calendar half, .rzhZMe the Tasks half
  *   .f1QMue.ncGL0c                      a week number in a mini month (.hop6jc the top one, .MSiqPe the bottom one)
- *   .qXIcZc .J09ahd                     Search for people, a GM3 filled field (.Fgl6fe-fmcmS-yrriRe) in a box
+ *   .qXIcZc .J09ahd                     Search for people, a GM3 filled field (.Fgl6fe-fmcmS-yrriRe, its underline
+ *                                       .Fgl6fe-fmcmS-BdhkG-ksKsZd) in a box that also holds the chosen people (.qpLcp)
  *   .BYXlo                              search options, which Calendar puts inside the Google bar's search form under
  *                                       the input: rows .Mj8vl (label .pZ7y4c, field .aSTvTe), Reset and Search .z2kin
  *   .qZvm2d-ibnC6b / .apkh1c            the drawer's calendar and booking page rows
  *   .GTG3wb                             a timed event; its ::before is the shadow Calendar shows when it's open
  *                                       (.KKjvXb) or keyboard-focused (body.GrxScd), its ::after a 1px edge
+ *   .Qotkjb .vEJ0bc                     an all-day event's place in the row above the grid; .PxbABe.BvHyo the arrow on
+ *                                       one that runs on past the week
+ *   .GTG3wb.BS4SQb                      a day's out-of-office column, square on top (.YkxAAf) where it carries on from
+ *                                       .INK2ed > .bastoc.QwxBBf, its strip behind the all-day events
  *   .wbilU                              the copy of an event being dragged
  *   .FLFkR .KF4T6b / .w48V4c            month view chips and day numbers
  *   .ryakYc                             a schedule row
@@ -47,6 +52,19 @@
 [data-expressive='calendar'] :is(.pbeTDb, .OCQPo, .RAaXne, .Wl4EPb, .d3Ig7c) {
   --gm3-sys-color-surface: var(--app-pane) !important;
   border-radius: var(--md-sys-shape-corner-extra-large) !important;
+}
+/* Calendar's own scrollbars are 16px wide in the grid, and the day headers and the out-of-office strips above it are
+   inset by that much. A scrollbar-color switches ::-webkit-scrollbar off, so the shared one narrowed the strips
+   against the grid's columns. Calendar keeps its scrollbars, in the theme's colour. */
+@supports selector(::-webkit-scrollbar) {
+  :root[data-expressive='calendar'] {
+    scrollbar-color: auto;
+  }
+}
+[data-expressive='calendar'] body {
+  --cal-sys-color-scrollbar: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent) !important;
+  --cal-sys-color-scrollbar-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 24%, transparent) !important;
+  --cal-sys-color-scrollbar-active: color-mix(in srgb, var(--md-sys-color-on-surface) 50%, transparent) !important;
 }
 /* Once scrolled, Calendar shades the top edge of the grid, the schedule, the drawer and the event popup. Under the
    app's rounded corners that reads as a line along one side, so it goes, as the app's own lists have none. */
@@ -182,14 +200,22 @@
 
 /* ---------- Drawer ---------- */
 
-/* Search for people: the app's search pill. */
+/* Search for people: the app's search pill. The corners are half the field's 40px, so it stays a rounded box, close to
+   concentric with the chips, once chosen people stack above the input. The field's underline would be cut by those
+   corners, so focus is a ring around the whole box. */
 [data-expressive='calendar'] .qXIcZc .J09ahd {
-  border-radius: var(--md-sys-shape-corner-full) !important;
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
   background: var(--search-bg) !important;
 }
+[data-expressive='calendar'] .qXIcZc .J09ahd:has(input:focus) {
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary) !important;
+}
 [data-expressive='calendar'] .qXIcZc .J09ahd .Fgl6fe-fmcmS-yrriRe {
-  border-radius: var(--md-sys-shape-corner-full) !important;
+  border-radius: var(--md-sys-shape-corner-large-increased) !important;
   background: transparent !important;
+}
+[data-expressive='calendar'] .qXIcZc .J09ahd .Fgl6fe-fmcmS-BdhkG-ksKsZd {
+  display: none !important;
 }
 
 /* Week numbers: a capsule in the highest container, so the column reads on the frame. Calendar fakes the gaps
@@ -220,6 +246,35 @@
 }
 [data-expressive='calendar'] .GTG3wb::after {
   border-radius: inherit !important;
+}
+/* Out of office: the strip behind the all-day events and the column under it are one shape, rounded only at its ends. */
+[data-expressive='calendar'] .GTG3wb.BS4SQb.YkxAAf,
+[data-expressive='calendar'] .GTG3wb.BS4SQb.YkxAAf::before,
+[data-expressive='calendar'] .GTG3wb.BS4SQb.YkxAAf.YkxAAf::after {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+[data-expressive='calendar'] .bastoc.QwxBBf {
+  border-top-left-radius: var(--md-sys-shape-corner-small) !important;
+  border-top-right-radius: var(--md-sys-shape-corner-small) !important;
+}
+/* Calendar ends the strip a pixel past the column below, and all-day events two. All three end together. Every day takes
+   the padding, since the days share the width by flex. Events that run on past the week keep Calendar's, which places
+   their arrow. */
+[data-expressive='calendar'] .INK2ed,
+[data-expressive='calendar'] .Qotkjb .vEJ0bc:not(:has(.PxbABe.BvHyo)) {
+  padding-right: 14px !important;
+}
+/* The strip covers the line between two days, which showed in the cut of its rounded corner. */
+[data-expressive='calendar'] .INK2ed:has(> .bastoc.QwxBBf)::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  top: 0 !important;
+  left: -1px !important;
+  width: 1px !important;
+  height: var(--md-sys-shape-corner-small) !important;
+  background: var(--app-pane) !important;
 }
 /* The 1px edge Calendar draws around an event that sits on another runs 1px outside it. */
 [data-expressive='calendar'] :is(.GTG3wb.Hrn1mc.EiZ8Dd, .GTG3wb.LLspoc, .GTG3wb.MmaWIb.KKjvXb.EiZ8Dd, .GTG3wb.YkxAAf)::after {

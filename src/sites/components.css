@@ -87,8 +87,9 @@
     expressive-fade-in var(--md-sys-motion-effects-fast);
 }
 
-/* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset. */
-[data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe, .tB5Jxf-xl07Ob-XxIAqe) *) {
+/* Menus: one rounded section, as the app's .m3-menu-section; items 44 tall, rounded 4 inside a 4px inset.
+   Google's people chips are a listbox of options too (.qpLcp, "Selected people"), and no menu: these rules skip them. */
+[data-expressive] :is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe):where(:not(.qpLcp)):not(:is([role='menu'], [role='listbox'], .VfPpkd-xl07Ob-XxIAqe, .tB5Jxf-xl07Ob-XxIAqe) *) {
   border: none !important;
   border-radius: var(--md-sys-shape-corner-large) !important;
   background: var(--app-menu-bg) !important;
@@ -143,7 +144,7 @@
   font: 500 14px/20px var(--md-ref-typeface-plain) !important;
   letter-spacing: 0.1px !important;
 }
-[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']) {
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):where(:not(.qpLcp *)) {
   border-radius: var(--md-sys-shape-corner-extra-small) !important;
   font-family: var(--md-ref-typeface-plain) !important;
   transition:
@@ -152,13 +153,13 @@
 }
 /* GM3 items (.aqdrmf-rymPhb-ibnC6b, and any with a span.UTNHae) draw their own state layer, so only the others get
    this one. */
-[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):not(.aqdrmf-rymPhb-ibnC6b, :has(> .UTNHae)):is(:hover, :focus, :focus-visible) {
+[data-expressive] :is([role='menu'], [role='listbox']) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):where(:not(.qpLcp *)):not(.aqdrmf-rymPhb-ibnC6b, :has(> .UTNHae)):is(:hover, :focus, :focus-visible) {
   background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
 }
 /* The one chosen item of a single choice. Toggles (menuitemcheckbox) keep their check mark and no fill, so a menu of
    switched-on options doesn't turn into a block of colour. */
 [data-expressive] :is([role='menu'], [role='listbox']) [role='menuitemradio'][aria-checked='true'],
-[data-expressive] :is([role='menu'], [role='listbox']) [role='option'][aria-selected='true'] {
+[data-expressive] :is([role='menu'], [role='listbox']) [role='option'][aria-selected='true']:where(:not(.qpLcp *)) {
   border-radius: var(--md-sys-shape-corner-medium) !important;
   background: var(--md-sys-color-tertiary-container) !important;
   color: var(--md-sys-color-on-tertiary-container) !important;
