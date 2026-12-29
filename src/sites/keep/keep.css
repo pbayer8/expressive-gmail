@@ -25,6 +25,8 @@
  *   .bF1uUb-sKfxWe / .bF1uUb-xJ5Hnf        Keep's dialogs and their scrim; .n9oEIb a full-window one
  *   .mQXP-BivLOc                           Edit labels: body -bN97Pc, title -r4nke, rows .mQXP-oKdM2c, footer -yePe5c,
  *                                          Done -iib5kc; .Q0hgme-y4JFTd Keep's text inputs (.u0pjoe in error)
+ *   .ztA2jd-SUR3Rd                         suggestions while typing (checked list items, people to share with): rows
+ *                                          -oKdM2c (.ztA2jd-auswjd highlighted) with an image icon .Bz112c
  *   .mQXP-L9AdLc                           the label picker on a note: rows -oKdM2c (.AHUcCb highlighted,
  *                                          -MPu53c their checkbox), search .mQXP-fmcmS-YPqjbf, create row .t0O6ic-mQXP-oKdM2c
  *   .Q0hgme-fmcmS-LgbsSe                   text buttons; .IZ65Hb-iib5kc a note's Close
@@ -90,8 +92,8 @@
 }
 
 /* Keep draws its icons as images for its own scheme. When the theme's scheme is the other one, they flip to match. */
-[data-expressive='keep'][data-theme-mode='dark'][data-site-scheme='light'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c),
-[data-expressive='keep'][data-theme-mode='light'][data-site-scheme='dark'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c) {
+[data-expressive='keep'][data-theme-mode='dark'][data-site-scheme='light'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c, .ztA2jd-oKdM2c .Bz112c),
+[data-expressive='keep'][data-theme-mode='light'][data-site-scheme='dark'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c, .ztA2jd-oKdM2c .Bz112c) {
   filter: invert(1) hue-rotate(180deg);
 }
 /* The theme button's slot sits in Keep's row of 48px inline-block buttons, on their line. */
@@ -1064,6 +1066,42 @@
 }
 
 /* ---------- Label picker ---------- Labelling a note: the menu surface, its rows as menu items. */
+
+/* ---------- Suggestions ---------- A listbox, so components.css gives it the menu surface. Keep paints each row in its
+   own scheme over that; the rows go clear, 4px in, with the outer corners concentric, as the app's menu items. */
+
+[data-expressive='keep'] .ztA2jd-SUR3Rd {
+  box-sizing: border-box !important;
+  padding: 4px !important;
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--app-menu-bg) !important;
+  box-shadow: var(--md-sys-elevation-2) !important;
+}
+[data-expressive='keep'] .ztA2jd-SUR3Rd .ztA2jd-oKdM2c {
+  align-items: center;
+  padding: 8px !important;
+  border: none !important;
+  border-radius: var(--md-sys-shape-corner-extra-small) !important;
+  background: transparent !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font: 400 14px/20px var(--md-ref-typeface-plain) !important;
+}
+[data-expressive='keep'] .ztA2jd-SUR3Rd .ztA2jd-oKdM2c:first-child {
+  border-top-left-radius: var(--md-sys-shape-corner-medium) !important;
+  border-top-right-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive='keep'] .ztA2jd-SUR3Rd .ztA2jd-oKdM2c:last-child {
+  border-bottom-left-radius: var(--md-sys-shape-corner-medium) !important;
+  border-bottom-right-radius: var(--md-sys-shape-corner-medium) !important;
+}
+[data-expressive='keep'] .ztA2jd-SUR3Rd .ztA2jd-oKdM2c:is(.ztA2jd-auswjd, :hover) {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent) !important;
+}
+[data-expressive='keep'] .ztA2jd-oKdM2c .Bz112c {
+  margin-right: 8px !important;
+  opacity: 0.7 !important;
+}
 
 [data-expressive='keep'] .mQXP-L9AdLc {
   background: var(--app-menu-bg) !important;
