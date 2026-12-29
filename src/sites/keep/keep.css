@@ -33,6 +33,9 @@
  *   .IZ65Hb-jfdpUb-fmcmS                   a note's "Edited" time
  *   .IZ65Hb-nK2kYb                         a note's bottom toolbar; .vUSp5d while the note scrolls under it
  *   .IZ65Hb-vIzZGf-L9AdLc-haAclf           the open text editor; .IZ65Hb-vIzZGf-bVEB4e-qJTHM closed text and list items
+ *   .MPu53c-LS81yb                         an open checklist: drag handle .MPu53c-H9WeWe-oPu43, the add row's plus
+ *                                          .htvI8d-MPu53c-Bz112c, completed-items heading .NYTeh-r4nke (on a card
+ *                                          .NYTeh-barxie-ibnC6b-NnAfwf) with its chevron .NYTeh-tJHJj-Q8Kwad
  *   .vIzZGf-fmcmS-sn54Q / .NYTeh-tJHJj-TdyTDe   a highlighted text run and the checklist disclosure icon
  *   .hSRGPd-e1YmVc                        a link preview, with title -r4nke and domain -hSRGPd
  *   .RPzgNd-hSRGPd-e1YmVc-WsjYwc            the preview count on a closed note; the open note uses -RPzgNd-LgbsSe
@@ -92,9 +95,24 @@
 }
 
 /* Keep draws its icons as images for its own scheme. When the theme's scheme is the other one, they flip to match. */
-[data-expressive='keep'][data-theme-mode='dark'][data-site-scheme='light'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c, .ztA2jd-oKdM2c .Bz112c),
-[data-expressive='keep'][data-theme-mode='light'][data-site-scheme='dark'] :is(.Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c), .VIpgJd-MPu53c, .mQXP-L9AdLc-oKdM2c-MPu53c, .ztA2jd-oKdM2c .Bz112c) {
+[data-expressive='keep']:is([data-theme-mode='dark'][data-site-scheme='light'], [data-theme-mode='light'][data-site-scheme='dark'])
+  :is(
+    .Q0hgme-Bz112c-LgbsSe:not(.IZ65Hb-NGme3c),
+    .VIpgJd-MPu53c,
+    .mQXP-L9AdLc-oKdM2c-MPu53c,
+    .mQXP-fmcmS-YPqjbf-G0jgYd-Bz112c,
+    .RmniWd-mQXP-Bz112c,
+    .ztA2jd-oKdM2c .Bz112c,
+    .Q0hgme-XPtOyb:not(.HFUoid-Hjleke) :is(.XPtOyb-Bz112c, .XPtOyb-K4efff-Bz112c),
+    .MPu53c-H9WeWe-oPu43,
+    .htvI8d-MPu53c-Bz112c,
+    .NYTeh-tJHJj-Q8Kwad
+  ) {
   filter: invert(1) hue-rotate(180deg);
+}
+/* The completed-items heading, in the note's text colour. Keep fades the row it sits in. */
+[data-expressive='keep'] :is(.MPu53c-LS81yb .NYTeh-r4nke, .IZ65Hb-vIzZGf-bVEB4e-qJTHM .NYTeh-barxie-ibnC6b-NnAfwf) {
+  color: inherit !important;
 }
 /* The theme button's slot sits in Keep's row of 48px inline-block buttons, on their line. */
 [data-expressive='keep'] .expressive-slot {
