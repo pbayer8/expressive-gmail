@@ -24,6 +24,11 @@
   --app-file-sheet: #188038;
   --app-file-doc: #1a73e8;
   --app-file-event: #9334e6;
+  /* Google's warning yellow (no M3 role): banners and nudges. */
+  --app-warning: #b06000;
+  --app-on-warning: #fff;
+  --app-warning-container: #fef7e0;
+  --app-on-warning-container: #5c3c00;
   /* Designed emails assume a white page, whatever the theme. */
   --app-mail-canvas: #ffffff;
 }
@@ -33,6 +38,10 @@
   --app-file-sheet: #81c995;
   --app-file-doc: #8ab4f8;
   --app-file-event: #c58af9;
+  --app-warning: #fcc934;
+  --app-on-warning: #3a2a00;
+  --app-warning-container: #4a3a00;
+  --app-on-warning-container: #fde293;
 }
 :root[data-theme-source='google'] {
   --app-compose: var(--md-sys-color-secondary-container);

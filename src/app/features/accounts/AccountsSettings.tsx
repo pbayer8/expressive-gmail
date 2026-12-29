@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { accountScope, ACCOUNT_COLORS, accountShortLabel, useAccounts } from '../../data/accounts/store';
 import { openUrl } from '../../lib/host';
+import { useHeld } from '../../lib/useHeld';
 import { updateSettings, useSettings, type AccountMarker, type Circle, type StartScope } from '../../state/settings';
 import { labelDotColor } from '../../theme/color';
 import { useResolvedDark } from '../../theme/ThemeProvider';
@@ -15,8 +16,6 @@ import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { AccountAvatar, AccountStack, useAccountViews, type AccountView } from './AccountBits';
 import { switchScope } from './switch';
-import { useBackendKind } from '../../data/useBackendKind';
-import { useUi } from '../../state/ui';
 import { closeNewCircle, useNewCircle } from './newCircle';
 import { DelegatedSettings } from './Delegated';
 
@@ -50,34 +49,21 @@ export function AccountsSettings({ intent }: { intent?: string }) {
   const marker = useSettings((s) => s.accountMarker);
   const prefs = useSettings((s) => s.accountPrefs);
   const directory = useAccounts((s) => s.directory);
-  const kind = useBackendKind();
   const [editingAccount, setEditingAccount] = useState<AccountView | null>(null);
   const [editingCircle, setEditingCircle] = useState<Circle | null | undefined>(intent === 'new-circle' ? null : undefined);
   const [deleting, setDeleting] = useState<Circle | null>(null);
+  // The dialog keeps its words while it fades out.
+  const shownCircle = useHeld(deleting);
 
   if (accounts.length < 2) {
     return (
       <div className="settings-group">
         <div className="accounts-empty">
           <Icon name="join" size={32} className="accounts-empty__icon" />
-          {kind === 'api' ? (
-            <>
-              <p className="md-title-medium">The Gmail API connects one account</p>
-              <p className="md-body-medium accounts-empty__text">
-                To switch between accounts, read them together in All inboxes and group them into circles, connect through your Gmail session instead.
-              </p>
-              <Button variant="tonal" icon="sync" onClick={() => useUi.getState().set({ settingsSection: 'connection' })}>
-                Change connection
-              </Button>
-            </>
-          ) : (
-            <>
-              <p className="md-title-medium">One account is signed in</p>
-              <p className="md-body-medium accounts-empty__text">
-                Sign in to another Google account in this browser to switch between them here, read them together in All inboxes and group them into circles.
-              </p>
-            </>
-          )}
+          <p className="md-title-medium">One account is signed in</p>
+          <p className="md-body-medium accounts-empty__text">
+            Sign in to another Google account in this browser to switch between them here, read them together in All inboxes and group them into circles.
+          </p>
           {directory?.addAccountUrl && (
             <Button variant="tonal" icon="person_add" onClick={() => openUrl(directory.addAccountUrl!)}>
               Add another account
@@ -165,14 +151,14 @@ export function AccountsSettings({ intent }: { intent?: string }) {
       <Dialog
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title={`Delete the ${deleting?.name} circle?`}
+        title={`Delete the ${shownCircle?.name} circle?`}
         description="Its accounts and their mail stay exactly as they are."
         actions={
           <>
             <Button variant="text" onClick={() => setDeleting(null)}>
               Cancel
             </Button>
-            <Button variant="text" onClick={() => deleteCircle(deleting!, () => setDeleting(null))}>
+            <Button variant="text" onClick={() => deleting && deleteCircle(deleting, () => setDeleting(null))}>
               Delete
             </Button>
           </>

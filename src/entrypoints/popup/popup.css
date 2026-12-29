@@ -30,7 +30,7 @@ body {
   flex-direction: column;
   gap: 8px;
   padding: 16px 16px 8px;
-  border-radius: 16px;
+  border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container-lowest);
   transition:
     opacity var(--md-sys-motion-effects-default),

@@ -16,7 +16,7 @@ import {
   type SmartInfo,
 } from './extract';
 import { useCopy } from '../ui/feedback';
-import { loadThreadEvent, rsvp } from './rsvp';
+import { canRsvp, loadThreadEvent, rsvp } from './rsvp';
 import { rawId } from '../data/accounts/ids';
 import { scopedThreadId } from '../data/accounts/threads';
 import { openThread } from '../router/useRoute';
@@ -43,7 +43,7 @@ export function SmartCards({ thread }: { thread: Thread }) {
     return key ? s.records[key] : undefined;
   });
   if (thread.labelIds.includes('SPAM')) return null;
-  const cards: SmartInfo[] = infos.filter((i) => i.kind !== 'deal' || !thread.labelIds.includes('SPAM'));
+  const cards: SmartInfo[] = [...infos];
   // An email tracked by hand gets the package card its own text wouldn't.
   if (tracked && !cards.some((c) => c.kind === 'package')) cards.unshift(trackedInfo(tracked, thread.id));
   if (!cards.length && !invite) return null;
@@ -51,7 +51,8 @@ export function SmartCards({ thread }: { thread: Thread }) {
     <div className="smart-cards">
       {invite && <EventCard event={invite.event} threadId={thread.id} />}
       {cards.map((info, i) => (
-        <InfoCard key={i} info={info} thread={thread} receivedAt={last?.date ?? thread.lastDate} />
+        // Keyed by kind: the tracked package card goes first, and the cards after it shouldn't remount.
+        <InfoCard key={`${info.kind}-${cards.slice(0, i).filter((c) => c.kind === info.kind).length}`} info={info} thread={thread} receivedAt={last?.date ?? thread.lastDate} />
       ))}
     </div>
   );
@@ -421,11 +422,12 @@ function EventCard({ event, threadId }: { event: CalendarEvent; threadId: string
       <Row icon="location_on" label="Where" value={event.location} />
       <Row icon="group" label="Guests" value={event.attendees.length ? `${event.attendees.length} ${event.attendees.length === 1 ? 'guest' : 'guests'}` : undefined} />
       <footer className="smart-card__actions smart-card__actions--event">
-        {!cancelled && !past && event.organizer && (
+        {!cancelled && !past && event.organizer && canRsvp(threadId) && (
           <span className="smart-card__rsvp">
             <span className="md-label-large">Going?</span>
             <ConnectedButtonGroup
               label="Going?"
+              selectOnFocus={false}
               size="xs"
               value={answer ?? ('' as 'ACCEPTED')}
               onChange={(v) => {

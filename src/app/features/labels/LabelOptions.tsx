@@ -1,6 +1,7 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { useState } from 'react';
-import { backend, keys, queryClient } from '../../data/client';
+import { useHeld } from '../../lib/useHeld';
+import { mail } from '../../data/actions';
 import type { Label } from '../../data/types';
 import { labelDotColor } from '../../theme/color';
 import { useResolvedDark } from '../../theme/ThemeProvider';
@@ -8,28 +9,17 @@ import { Button, IconButton } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { Icon } from '../../ui/Icon';
 import { Menu, MenuItem, MenuSeparator, Submenu } from '../../ui/Menu';
-import { snack } from '../../ui/Snackbar';
 import { LABEL_COLORS } from './LabelEditor';
-
-type Patch = Parameters<ReturnType<typeof backend>['updateLabel']>[1];
-
-async function update(label: Label, patch: Patch, done: string, undo?: Patch) {
-  try {
-    await backend().updateLabel(label.id, patch);
-    await queryClient.invalidateQueries({ queryKey: keys.labels });
-    snack(done, undo ? { action: { label: 'Undo', onClick: () => void update(label, undo, 'Action undone') } } : {});
-  } catch {
-    snack(`Couldn't change “${label.name}”.`);
-  }
-}
 
 /** Conversations keep everything else. */
 function RemoveLabelDialog({ label, onClose }: { label: Label | null; onClose: () => void }) {
+  // The dialog keeps its words while it fades out.
+  const shown = useHeld(label);
   return (
     <Dialog
       open={!!label}
       onOpenChange={(o) => !o && onClose()}
-      title={`Remove “${label?.name}”?`}
+      title={`Remove “${shown?.name}”?`}
       description="Conversations keep everything else; they just lose this label."
       actions={
         <>
@@ -39,15 +29,10 @@ function RemoveLabelDialog({ label, onClose }: { label: Label | null; onClose: (
           <Button
             variant="text"
             onClick={async () => {
-              const l = label!;
+              const l = label;
+              if (!l) return;
               onClose();
-              try {
-                await backend().deleteLabel(l.id);
-                void queryClient.invalidateQueries({ queryKey: keys.labels });
-                snack(`Label “${l.name}” removed`);
-              } catch {
-                snack(`Couldn't remove “${l.name}”.`);
-              }
+              void mail.deleteLabel(l);
             }}
           >
             Remove
@@ -89,7 +74,7 @@ export function LabelOptions({
               key={hex}
               className="m3-menu-item"
               aria-label={current === hex ? `${name}, current` : name}
-              onClick={() => void update(label, { color: { background: hex, text: '#ffffff' } }, `Label color changed`, { color: label.color })}
+              onClick={() => void mail.updateLabel(label, { color: { background: hex, text: '#ffffff' } }, `Label color changed`)}
             >
               <Icon name="label" size={20} filled className="m3-menu-item__icon" style={{ color: labelDotColor(hex, dark) }} />
               <span className="m3-menu-item__text">
@@ -99,7 +84,7 @@ export function LabelOptions({
             </BaseMenu.Item>
           ))}
           <MenuSeparator />
-          <MenuItem icon="format_color_reset" disabled={!current} onClick={() => void update(label, { color: undefined }, 'Label color removed', { color: label.color })}>
+          <MenuItem icon="format_color_reset" disabled={!current} onClick={() => void mail.updateLabel(label, { color: undefined }, 'Label color removed')}>
             No color
           </MenuItem>
         </Submenu>
@@ -110,7 +95,7 @@ export function LabelOptions({
           Add sublabel
         </MenuItem>
         <MenuSeparator />
-        <MenuItem icon="visibility_off" onClick={() => void update(label, { hidden: true }, `“${label.name}” hidden from the menu`, { hidden: false })}>
+        <MenuItem icon="visibility_off" onClick={() => void mail.updateLabel(label, { hidden: true }, `“${label.name}” hidden from the menu`)}>
           Hide from menu
         </MenuItem>
         <MenuItem icon="label_off" danger onClick={() => setRemoving(label)}>

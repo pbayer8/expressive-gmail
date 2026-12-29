@@ -21,7 +21,6 @@ darkQuery.addEventListener('change', applyScheme);
 
 const SOURCES: Record<string, string> = {
   session: 'Using your Gmail session',
-  api: 'Using the Gmail API',
   // Release builds have no demo; a saved choice of it uses the session.
   demo: import.meta.env.DEV ? 'Showing the demo mailbox' : 'Using your Gmail session',
 };
@@ -55,18 +54,31 @@ function Popup() {
   const [source, setSource] = useState('session');
   const [waiting, setWaiting] = useState<SwitchableTab[]>([]);
   useEffect(() => {
-    void browser.storage.local.get(['bg.enabled', 'bg.settings.v1', ...SITES.map((site) => siteEnabledKey(site.name))]).then((s) => {
-      setEnabled(s['bg.enabled'] !== false);
-      setSites(Object.fromEntries(SITES.map((site) => [site.name, s[siteEnabledKey(site.name)] !== false])) as Record<SiteName, boolean>);
-      const saved = (s['bg.settings.v1'] as { backend?: string } | undefined)?.backend;
-      setSource(saved && saved in SOURCES ? saved : 'session');
-    });
+    browser.storage.local.get(['bg.enabled', 'bg.settings.v1', ...SITES.map((site) => siteEnabledKey(site.name))]).then(
+      (s) => {
+        setEnabled(s['bg.enabled'] !== false);
+        setSites(Object.fromEntries(SITES.map((site) => [site.name, s[siteEnabledKey(site.name)] !== false])) as Record<SiteName, boolean>);
+        const saved = (s['bg.settings.v1'] as { backend?: string } | undefined)?.backend;
+        setSource(saved && saved in SOURCES ? saved : 'session');
+      },
+      // On by default, as the content scripts read them.
+      () => {
+        setEnabled(true);
+        setSites(Object.fromEntries(SITES.map((site) => [site.name, true])) as Record<SiteName, boolean>);
+      },
+    );
   }, []);
   const reload = (tabs: SwitchableTab[]) => Promise.allSettled(tabs.map((t) => browser.tabs.reload(t.id)));
   const toggle = async (on: boolean) => {
     setEnabled(on);
     setWaiting([]);
-    await browser.storage.local.set({ 'bg.enabled': on });
+    try {
+      await browser.storage.local.set({ 'bg.enabled': on });
+    } catch {
+      // Nothing changed, so the switch goes back to what is in effect.
+      setEnabled(!on);
+      return;
+    }
     const tabs = await switchableTabs();
     await reload(tabs.filter((t) => !t.unsent));
     setWaiting(tabs.filter((t) => t.unsent));
@@ -74,7 +86,7 @@ function Popup() {
   // Open Calendar and Keep tabs follow the stored choice live, with no reload.
   const toggleSite = (name: SiteName, on: boolean) => {
     setSites((all) => all && { ...all, [name]: on });
-    void browser.storage.local.set({ [siteEnabledKey(name)]: on });
+    browser.storage.local.set({ [siteEnabledKey(name)]: on }).catch(() => setSites((all) => all && { ...all, [name]: !on }));
   };
   return (
     <main className="popup">

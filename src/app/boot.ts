@@ -5,6 +5,7 @@ import { withLocalSnooze } from './data/localSnooze';
 import { singleAccountDirectory, type AccountDirectory } from './data/accounts/directory';
 import { createSessionDirectory } from './data/accounts/session';
 import type { Settings } from './state/settings';
+import { HOST } from './lib/appHost';
 
 const inExtension = (() => {
   const g = globalThis as unknown as { chrome?: { runtime?: { id?: string } }; browser?: { runtime?: { id?: string } } };
@@ -21,7 +22,7 @@ function waitForSessionPorts(timeoutMs: number): Promise<{ backend: MessagePort;
       reject(new BackendError('Gmail did not finish loading.', 'session-unavailable', true));
     }, timeoutMs);
     function onMessage(event: MessageEvent) {
-      if (event.source !== window.parent || event.origin !== 'https://mail.google.com') return;
+      if (event.source !== window.parent || event.origin !== HOST) return;
       const data = event.data as { source?: string; type?: string };
       if (data?.source !== 'better-gmail/content' || data.type !== 'port' || !event.ports[0]) return;
       window.clearTimeout(timer);
@@ -29,7 +30,7 @@ function waitForSessionPorts(timeoutMs: number): Promise<{ backend: MessagePort;
       resolve({ backend: event.ports[0], ...(event.ports[1] ? { accounts: event.ports[1] } : {}) });
     }
     window.addEventListener('message', onMessage);
-    window.parent.postMessage({ source: 'better-gmail/app', type: 'ready' }, 'https://mail.google.com');
+    window.parent.postMessage({ source: 'better-gmail/app', type: 'ready' }, HOST);
   });
 }
 
@@ -43,7 +44,7 @@ export interface Connected {
 }
 
 /** And the directory of the other accounts. */
-export async function createBackend(choice: BackendChoice, settings: Settings): Promise<Connected> {
+export async function createBackend(choice: BackendChoice): Promise<Connected> {
   // The demo mailbox is for development only; release builds leave it out, and a saved 'demo' choice uses the session.
   if (import.meta.env.DEV && (!inExtension || choice === 'demo')) {
     const { createDemoBackend, createDemoDirectory } = await import('./data/demo');
@@ -72,16 +73,10 @@ export async function createBackend(choice: BackendChoice, settings: Settings): 
       }),
     };
   }
-  if (choice === 'api') {
-    const { createApiBackend, createTokenProvider, setClientId } = await import('./data/api');
-    if (settings.oauthClientId) await setClientId(settings.oauthClientId);
-    const home = createApiBackend(createTokenProvider());
-    return { home, directory: singleAccountDirectory(home) };
-  }
   if (!embedded) {
     throw new BackendError('Open Gmail to use your account. Session mode runs inside mail.google.com.', 'session-unavailable');
   }
   const { backend: port, accounts } = await waitForSessionPorts(15_000);
-  const home = withLocalSnooze(await connectRemoteBackend(port));
+  const home = withLocalSnooze(await connectRemoteBackend(port, undefined, { timeoutMs: 15_000 }));
   return { home, directory: accounts ? createSessionDirectory(accounts, home) : singleAccountDirectory(home) };
 }

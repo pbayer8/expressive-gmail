@@ -222,7 +222,7 @@
   font: 500 14px/20px var(--md-ref-typeface-plain);
   letter-spacing: 0.1px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--md-sys-shape-corner-small);
   isolation: isolate;
   flex: 1 1 auto;
   white-space: nowrap;
@@ -243,7 +243,7 @@
   border-radius: 8px var(--bg-outer) var(--bg-outer) 8px;
 }
 .button-group__item:active {
-  border-radius: 4px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
   flex-grow: 1.15;
 }
 .button-group__item:first-child:active {
